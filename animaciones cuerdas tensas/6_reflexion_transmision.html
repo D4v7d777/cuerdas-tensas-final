@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Cuerdas Tensas — Reflexión y Transmisión</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#07080f;color:#e2e8f0;font-family:'Inter',sans-serif;overflow:hidden;height:100vh;}
+canvas{position:absolute;top:0;left:0;}
+#topbar{position:absolute;top:0;left:0;right:0;background:linear-gradient(90deg,rgba(7,8,20,0.97),rgba(5,20,15,0.97));backdrop-filter:blur(14px);border-bottom:1px solid rgba(52,211,153,0.25);padding:11px 24px;display:flex;align-items:center;gap:14px;z-index:10;}
+#topbar h1{font-size:17px;font-weight:700;background:linear-gradient(120deg,#34d399,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap;}
+.badge{background:rgba(52,211,153,0.12);border:1px solid rgba(52,211,153,0.3);border-radius:20px;padding:3px 12px;font-size:11px;color:#34d399;}
+#btn{background:linear-gradient(135deg,#059669,#1d4ed8);border:none;border-radius:8px;padding:6px 18px;color:#fff;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;margin-left:auto;}
+#panel-left{position:absolute;left:16px;top:62px;background:rgba(7,8,22,0.94);backdrop-filter:blur(16px);border:1px solid rgba(52,211,153,0.2);border-radius:16px;padding:20px;width:240px;z-index:5;}
+#panel-right{position:absolute;right:16px;top:62px;background:rgba(7,8,22,0.94);backdrop-filter:blur(16px);border:1px solid rgba(52,211,153,0.2);border-radius:16px;padding:20px;width:218px;z-index:5;}
+.sec{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#059669;margin-bottom:15px;font-weight:600;}
+.sl-row{margin-bottom:14px;}
+.sl-label{font-size:11px;color:#94a3b8;display:flex;justify-content:space-between;margin-bottom:5px;}
+.sl-val{color:#34d399;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;}
+input[type=range]{width:100%;height:4px;background:rgba(255,255,255,0.08);border-radius:2px;outline:none;-webkit-appearance:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,#34d399,#60a5fa);cursor:pointer;}
+.data-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
+.data-row:last-child{border-bottom:none;}
+.dk{font-size:11px;color:#64748b;}
+.dv{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;}
+.green{color:#34d399;} .blue{color:#60a5fa;} .red{color:#f87171;} .amber{color:#fbbf24;} .purple{color:#a78bfa;}
+.media-pill{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;border:1px solid;margin-bottom:10px;}
+#eq-bar{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:rgba(7,8,22,0.94);backdrop-filter:blur(16px);border:1px solid rgba(52,211,153,0.25);border-radius:14px;padding:11px 26px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#34d399;white-space:nowrap;z-index:5;display:flex;gap:24px;}
+.ep{text-align:center;font-size:11px;}
+.el{color:#64748b;font-size:10px;display:block;margin-top:2px;}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="topbar">
+  <h1>🌊 Reflexión y Transmisión en la Interfaz de Cuerdas</h1>
+  <span class="badge">Animación 6 / 7</span>
+  <button id="btn">⏸ Pausar</button>
+</div>
+<div id="panel-left">
+  <div class="sec">Medio 1 (Cuerda Izquierda)</div>
+  <div class="sl-row">
+    <div class="sl-label">Tensión F₁ <span class="sl-val" id="lF1">80</span> N</div>
+    <input type="range" id="sF1" min="10" max="300" value="80">
+  </div>
+  <div class="sl-row">
+    <div class="sl-label">Densidad μ₁ <span class="sl-val" id="lMu1">3.0</span> g/m</div>
+    <input type="range" id="sMu1" min="1" max="30" value="3" step="0.5">
+  </div>
+  <div class="sec" style="margin-top:6px;">Medio 2 (Cuerda Derecha)</div>
+  <div class="sl-row">
+    <div class="sl-label">Tensión F₂ <span class="sl-val" id="lF2">80</span> N</div>
+    <input type="range" id="sF2" min="10" max="300" value="80">
+  </div>
+  <div class="sl-row">
+    <div class="sl-label">Densidad μ₂ <span class="sl-val" id="lMu2">12.0</span> g/m</div>
+    <input type="range" id="sMu2" min="1" max="30" value="12" step="0.5">
+  </div>
+  <div class="sl-row">
+    <div class="sl-label">Frecuencia f <span class="sl-val" id="lFq">40</span> Hz</div>
+    <input type="range" id="sFq" min="5" max="200" value="40">
+  </div>
+</div>
+<div id="panel-right">
+  <div class="sec">Coeficientes de Onda</div>
+  <div class="data-row"><span class="dk">v₁ (medio 1)</span><span class="dv blue" id="dV1">163 m/s</span></div>
+  <div class="data-row"><span class="dk">v₂ (medio 2)</span><span class="dv green" id="dV2">81.6 m/s</span></div>
+  <div class="data-row"><span class="dk">r (reflexión)</span><span class="dv red" id="dR">−0.333</span></div>
+  <div class="data-row"><span class="dk">τ (transmisión)</span><span class="dv green" id="dT">0.667</span></div>
+  <div class="data-row"><span class="dk">Rᴱ (energía refl.)</span><span class="dv amber" id="dRe">11.1 %</span></div>
+  <div class="data-row"><span class="dk">Tᴱ (energía trans.)</span><span class="dv green" id="dTe">88.9 %</span></div>
+</div>
+<div id="eq-bar">
+  <div class="ep">r = (v₂−v₁)/(v₁+v₂)<span class="el">Coef. reflexión</span></div>
+  <div class="ep">τ = 2v₂/(v₁+v₂)<span class="el">Coef. transmisión</span></div>
+  <div class="ep">Rᴱ = r²  Tᴱ = τ²v₁/v₂<span class="el">Energía</span></div>
+</div>
+<script>
+const canvas=document.getElementById('c');
+const ctx=canvas.getContext('2d');
+let W,H;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+resize();window.addEventListener('resize',resize);
+
+let paused=false,t=0,lastT=0;
+let F1=80,F2=80,mu1=3e-3,mu2=12e-3,fq=40;
+
+document.getElementById('sF1').oninput=e=>{F1=+e.target.value;document.getElementById('lF1').textContent=F1;};
+document.getElementById('sF2').oninput=e=>{F2=+e.target.value;document.getElementById('lF2').textContent=F2;};
+document.getElementById('sMu1').oninput=e=>{mu1=+e.target.value*1e-3;document.getElementById('lMu1').textContent=(+e.target.value).toFixed(1);};
+document.getElementById('sMu2').oninput=e=>{mu2=+e.target.value*1e-3;document.getElementById('lMu2').textContent=(+e.target.value).toFixed(1);};
+document.getElementById('sFq').oninput=e=>{fq=+e.target.value;document.getElementById('lFq').textContent=fq;};
+document.getElementById('btn').onclick=function(){paused=!paused;this.textContent=paused?'▶ Reanudar':'⏸ Pausar';};
+
+function calc(){
+  const v1=Math.sqrt(F1/mu1),v2=Math.sqrt(F2/mu2);
+  const r=(v2-v1)/(v1+v2);
+  const tau=2*v2/(v1+v2);
+  const RE=r*r;
+  const TE=tau*tau*(v1/v2)*(mu2/mu1);
+  return{v1,v2,r,tau,RE,TE};
+}
+
+function refreshPanel(){
+  const{v1,v2,r,tau,RE,TE}=calc();
+  document.getElementById('dV1').textContent=v1.toFixed(1)+' m/s';
+  document.getElementById('dV2').textContent=v2.toFixed(1)+' m/s';
+  document.getElementById('dR').textContent=r.toFixed(4);
+  document.getElementById('dR').className='dv '+(r<0?'red':r>0?'amber':'green');
+  document.getElementById('dT').textContent=tau.toFixed(4);
+  document.getElementById('dRe').textContent=(RE*100).toFixed(1)+' %';
+  document.getElementById('dTe').textContent=((1-RE)*100).toFixed(1)+' %';
+}
+
+const JUNCTION=()=>W/2;
+const SY=()=>H*0.52;
+const SEG=()=>W*0.32;
+
+// Traveling pulse
+let pulsePhase=0;
+
+function loop(ts){
+  const dt=lastT?Math.min((ts-lastT)/1000,0.05):0.016;
+  lastT=ts;
+  if(!paused){t+=dt;pulsePhase+=dt;}
+  refreshPanel();draw();
+  requestAnimationFrame(loop);
+}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#07080f');bg.addColorStop(1,'#04050a');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(20,70,50,0.07)';ctx.lineWidth=1;
+  for(let x=0;x<W;x+=70){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=70){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  const{v1,v2,r,tau,RE,TE}=calc();
+  const jx=JUNCTION(),sy=SY(),seg=SEG();
+  const omega=2*Math.PI*fq;
+  const k1=omega/v1, k2=omega/v2;
+  const amp1=H*0.12;
+  const amp2=amp1*Math.abs(tau);
+  const ampr=amp1*Math.abs(r);
+
+  // Medium indicators
+  drawMediumBg(jx-seg,sy,seg,'rgba(96,165,250,0.04)','rgba(96,165,250,0.15)',`μ₁=${(mu1*1000).toFixed(1)} g/m`,`v₁=${v1.toFixed(0)} m/s`);
+  drawMediumBg(jx,sy,seg,'rgba(52,211,153,0.04)','rgba(52,211,153,0.15)',`μ₂=${(mu2*1000).toFixed(1)} g/m`,`v₂=${v2.toFixed(0)} m/s`);
+
+  // INCIDENT WAVE (left segment, traveling right)
+  ctx.beginPath();
+  for(let px=0;px<=seg;px+=1.5){
+    const xx=jx-seg+px;
+    const y=amp1*Math.sin(k1*px-omega*t);
+    ctx.lineTo(xx,sy+y);
+  }
+  ctx.strokeStyle='rgba(96,165,250,0.9)';ctx.lineWidth=2.5;ctx.stroke();
+
+  // REFLECTED WAVE (left segment, traveling left)
+  if(Math.abs(r)>0.01){
+    ctx.beginPath();
+    for(let px=0;px<=seg;px+=1.5){
+      const xx=jx-seg+px;
+      const d=seg-px; // distance from junction
+      const y=ampr*Math.sin(k1*d-omega*t+Math.PI*(r<0?1:0));
+      ctx.lineTo(xx,sy+y);
+    }
+    ctx.strokeStyle='rgba(248,113,113,0.8)';ctx.lineWidth=1.8;ctx.setLineDash([4,3]);ctx.stroke();ctx.setLineDash([]);
+  }
+
+  // TOTAL in left medium (superposition)
+  ctx.beginPath();
+  for(let px=0;px<=seg;px+=1.5){
+    const xx=jx-seg+px;
+    const yi=amp1*Math.sin(k1*px-omega*t);
+    const d=seg-px;
+    const yr=ampr*Math.sin(k1*d-omega*t+Math.PI*(r<0?1:0));
+    ctx.lineTo(xx,sy+yi+yr);
+  }
+  ctx.strokeStyle='rgba(255,255,255,0.3)';ctx.lineWidth=1;ctx.stroke();
+
+  // TRANSMITTED WAVE (right segment)
+  ctx.beginPath();
+  for(let px=0;px<=seg;px+=1.5){
+    const xx=jx+px;
+    const y=amp2*Math.sin(k2*px-omega*t);
+    ctx.lineTo(xx,sy+y);
+  }
+  const tg=ctx.createLinearGradient(jx,0,jx+seg,0);
+  tg.addColorStop(0,'rgba(52,211,153,0.9)');tg.addColorStop(1,'rgba(52,211,153,0.5)');
+  ctx.strokeStyle=tg;ctx.lineWidth=2.5;ctx.stroke();
+
+  // Junction marker
+  const jg=ctx.createLinearGradient(jx-4,sy-H*0.2,jx+4,sy+H*0.2);
+  jg.addColorStop(0,'rgba(251,191,36,0.5)');jg.addColorStop(0.5,'rgba(251,191,36,0.9)');jg.addColorStop(1,'rgba(251,191,36,0.5)');
+  ctx.fillStyle=jg;ctx.fillRect(jx-2,sy-H*0.2,4,H*0.4);
+  ctx.fillStyle='rgba(251,191,36,0.8)';ctx.font='10px Inter';ctx.textAlign='center';ctx.fillText('Interfaz',jx,sy-H*0.2-10);
+
+  // Endpoints
+  drawEP2(jx-seg-6,sy,'rgba(96,165,250,0.5)');drawEP2(jx+seg+6,sy,'rgba(52,211,153,0.5)');
+
+  // Energy pie chart
+  drawEnergyPie(W-110,H*0.38,60,RE,TE);
+
+  // Wave labels
+  ctx.fillStyle='rgba(96,165,250,0.8)';ctx.font='11px Inter';ctx.textAlign='center';
+  ctx.fillText('Onda Incidente →',jx-seg*0.5,sy-amp1-26);
+  if(Math.abs(r)>0.02){
+    ctx.fillStyle='rgba(248,113,113,0.8)';
+    ctx.fillText('← Onda Reflejada',jx-seg*0.5,sy+amp1+28);
+    ctx.fillStyle='rgba(248,113,113,0.7)';ctx.font='10px JetBrains Mono';
+    ctx.fillText(`r = ${r.toFixed(3)}`,jx-seg*0.5,sy+amp1+44);
+  }
+  ctx.fillStyle='rgba(52,211,153,0.8)';ctx.font='11px Inter';
+  ctx.fillText('Onda Transmitida →',jx+seg*0.5,sy-amp2-26);
+  ctx.fillStyle='rgba(52,211,153,0.7)';ctx.font='10px JetBrains Mono';
+  ctx.fillText(`τ = ${tau.toFixed(3)}`,jx+seg*0.5,sy-amp2-42);
+
+  // Top info
+  ctx.font='bold 20px JetBrains Mono';ctx.textAlign='center';
+  ctx.fillStyle=r<0?'rgba(248,113,113,0.95)':'rgba(52,211,153,0.95)';
+  ctx.fillText(`r = ${r.toFixed(3)}  |  τ = ${tau.toFixed(3)}`,W/2,H*0.14);
+  ctx.font='13px Inter';ctx.fillStyle='rgba(148,163,184,0.7)';
+  const flipNote=r<0?'Reflexión con cambio de fase (180°)':'Reflexión sin cambio de fase';
+  ctx.fillText(flipNote+`  |  Tᴱ = ${((1-RE)*100).toFixed(1)}%`,W/2,H*0.14+28);
+}
+
+function drawMediumBg(x,cy,w,fillC,strokeC,label1,label2){
+  ctx.fillStyle=fillC;ctx.strokeStyle=strokeC;ctx.lineWidth=1;
+  ctx.beginPath();ctx.roundRect(x-8,cy-H*0.22,w+8,H*0.44,4);ctx.fill();ctx.stroke();
+  ctx.fillStyle='rgba(148,163,184,0.5)';ctx.font='11px Inter';ctx.textAlign='center';
+  ctx.fillText(label1,x+w/2,cy+H*0.24);ctx.fillText(label2,x+w/2,cy+H*0.24+18);
+}
+
+function drawEP2(x,y,col){
+  ctx.fillStyle='rgba(20,22,40,0.95)';ctx.fillRect(x-8,y-40,16,80);
+  ctx.strokeStyle=col;ctx.lineWidth=2;ctx.strokeRect(x-8,y-40,16,80);
+  ctx.strokeStyle=col;ctx.lineWidth=1.5;
+  for(let i=-33;i<=33;i+=7){ctx.beginPath();ctx.moveTo(x-8,y+i);ctx.lineTo(x+8,y+i+5);ctx.stroke();}
+}
+
+function drawEnergyPie(cx,cy,r,RE,TE){
+  ctx.fillStyle='rgba(7,8,22,0.85)';ctx.strokeStyle='rgba(52,211,153,0.12)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.arc(cx,cy,r+16,0,Math.PI*2);ctx.fill();ctx.stroke();
+  // Reflected
+  const startR=-Math.PI/2;
+  const endR=startR+RE*Math.PI*2;
+  ctx.fillStyle='rgba(248,113,113,0.85)';ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,startR,endR);ctx.closePath();ctx.fill();
+  // Transmitted
+  ctx.fillStyle='rgba(52,211,153,0.85)';ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,endR,startR+Math.PI*2);ctx.closePath();ctx.fill();
+  // Center label
+  ctx.fillStyle='rgba(255,255,255,0.8)';ctx.font='bold 11px JetBrains Mono';ctx.textAlign='center';
+  ctx.fillText('Energía',cx,cy-6);ctx.fillText('Onda',cx,cy+8);
+  // Legend
+  ctx.fillStyle='rgba(248,113,113,0.8)';ctx.font='10px Inter';ctx.fillText(`Refl: ${(RE*100).toFixed(1)}%`,cx,cy+r+30);
+  ctx.fillStyle='rgba(52,211,153,0.8)';ctx.fillText(`Trans: ${(TE*100).toFixed(1)}%`,cx,cy+r+44);
+}
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

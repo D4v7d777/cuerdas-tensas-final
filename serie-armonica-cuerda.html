@@ -1,0 +1,281 @@
+﻿<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="lab-animation-theme.css">
+<title>Cuerdas Tensas â€” Resonancia y Frecuencias Naturales</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#07080f;color:#e2e8f0;font-family:'Inter',sans-serif;overflow:hidden;height:100vh;}
+canvas{position:absolute;top:0;left:0;}
+#topbar{position:absolute;top:0;left:0;right:0;background:linear-gradient(90deg,rgba(7,8,20,0.97),rgba(20,5,25,0.97));backdrop-filter:blur(14px);border-bottom:1px solid rgba(236,72,153,0.25);padding:11px 24px;display:flex;align-items:center;gap:14px;z-index:10;}
+#topbar h1{font-size:17px;font-weight:700;background:linear-gradient(120deg,#ec4899,#f87171,#fbbf24);-webkit-background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap;}
+.badge{background:rgba(236,72,153,0.12);border:1px solid rgba(236,72,153,0.3);border-radius:20px;padding:3px 12px;font-size:11px;color:#ec4899;}
+#btn{background:linear-gradient(135deg,#be185d,#dc2626);border:none;border-radius:8px;padding:6px 18px;color:#fff;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;margin-left:auto;}
+#panel-left{position:absolute;left:16px;top:62px;background:rgba(7,8,22,0.94);backdrop-filter:blur(16px);border:1px solid rgba(236,72,153,0.2);border-radius:16px;padding:20px;width:236px;z-index:5;}
+#panel-right{position:absolute;right:16px;top:62px;background:rgba(7,8,22,0.94);backdrop-filter:blur(16px);border:1px solid rgba(236,72,153,0.2);border-radius:16px;padding:20px;width:218px;z-index:5;}
+.sec{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#be185d;margin-bottom:15px;font-weight:600;}
+.sl-row{margin-bottom:15px;}
+.sl-label{font-size:11px;color:#94a3b8;display:flex;justify-content:space-between;margin-bottom:5px;}
+.sl-val{color:#ec4899;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;}
+input[type=range]{width:100%;height:4px;background:rgba(255,255,255,0.08);border-radius:2px;outline:none;-webkit-appearance:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,#ec4899,#f87171);cursor:pointer;}
+.data-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
+.data-row:last-child{border-bottom:none;}
+.dk{font-size:11px;color:#64748b;}
+.dv{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;}
+.pink{color:#ec4899;} .red{color:#f87171;} .green{color:#34d399;} .amber{color:#fbbf24;} .blue{color:#60a5fa;}
+#resonance-bar{position:absolute;bottom:80px;left:260px;right:250px;height:5px;border-radius:3px;background:rgba(255,255,255,0.06);z-index:5;}
+#resonance-fill{height:100%;border-radius:3px;transition:width 0.1s,background 0.3s;}
+#eq-bar{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:rgba(7,8,22,0.94);backdrop-filter:blur(16px);border:1px solid rgba(236,72,153,0.25);border-radius:14px;padding:11px 26px;font-family:'JetBrains Mono',monospace;font-size:13px;color:#ec4899;white-space:nowrap;z-index:5;}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="topbar">
+  <h1>ðŸ”¥ Resonancia â€” Frecuencias Naturales de la Cuerda</h1>
+  <span class="badge">AnimaciÃ³n 3 / 7</span>
+  <div class="theme-tray compact">
+  <button class="theme-btn btn-dark" data-theme="dark" type="button" aria-label="Tema dark"></button>
+  <button class="theme-btn btn-light" data-theme="light" type="button" aria-label="Tema light"></button>
+  <button class="theme-btn btn-forest" data-theme="forest" type="button" aria-label="Tema forest"></button>
+  <button class="theme-btn btn-sunset" data-theme="sunset" type="button" aria-label="Tema sunset"></button>
+  <button class="theme-btn btn-ocean" data-theme="ocean" type="button" aria-label="Tema ocean"></button>
+  <button class="theme-btn btn-neon" data-theme="neon" type="button" aria-label="Tema neon"></button>
+  <button class="theme-btn btn-aurora" data-theme="aurora" type="button" aria-label="Tema aurora"></button>
+</div>
+  <button id="btn">â¸ Pausar</button>
+</div>
+<div id="panel-left">
+  <div class="sec">Control</div>
+  <div class="sl-row">
+    <div class="sl-label">Frecuencia excitaciÃ³n <span class="sl-val" id="lFd">55</span> Hz</div>
+    <input type="range" id="sFd" min="1" max="800" value="55" step="0.5">
+  </div>
+  <div class="sl-row">
+    <div class="sl-label">TensiÃ³n F <span class="sl-val" id="lF">80</span> N</div>
+    <input type="range" id="sF" min="10" max="300" value="80">
+  </div>
+  <div class="sl-row">
+    <div class="sl-label">Densidad Î¼ <span class="sl-val" id="lMu">5.0</span> g/m</div>
+    <input type="range" id="sMu" min="1" max="30" value="5" step="0.5">
+  </div>
+  <div class="sl-row">
+    <div class="sl-label">Longitud L <span class="sl-val" id="lL">1.20</span> m</div>
+    <input type="range" id="sL" min="20" max="200" value="120" step="5">
+  </div>
+  <div class="sl-row">
+    <div class="sl-label">Amortiguamiento <span class="sl-val" id="lDamp">0.05</span></div>
+    <input type="range" id="sDamp" min="0" max="50" value="5" step="1">
+  </div>
+</div>
+<div id="panel-right">
+  <div class="sec">Estado de Resonancia</div>
+  <div class="data-row"><span class="dk">f excitaciÃ³n</span><span class="dv pink" id="dFd">55.0 Hz</span></div>
+  <div class="data-row"><span class="dk">f fundamental</span><span class="dv blue" id="dF1">52.7 Hz</span></div>
+  <div class="data-row"><span class="dk">Resonancia en</span><span class="dv amber" id="dResN">n = ?</span></div>
+  <div class="data-row"><span class="dk">Amplitud relativa</span><span class="dv" id="dAmp">â€” %</span></div>
+  <div class="data-row"><span class="dk">Î”f a resonancia</span><span class="dv" id="dDf">â€” Hz</span></div>
+  <div class="data-row"><span class="dk">Estado</span><span class="dv" id="dStatus">â€” </span></div>
+</div>
+<div id="eq-bar">Resonancia: fd = nÂ·fâ‚ = nÂ·v/2L &nbsp;|&nbsp; A âˆ 1/|fd âˆ’ fn|</div>
+<script src="lab-theme.js"></script>
+<script>
+initializeLabTheme();
+const canvas=document.getElementById('c');
+const ctx=canvas.getContext('2d');
+let W,H;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+resize();window.addEventListener('resize',resize);
+
+let paused=false,t=0,lastT=0;
+let fd=55,F=80,mu=5e-3,Lm=1.20,damp=0.05;
+let currentAmp=0; // smoothed amplitude
+
+document.getElementById('sFd').oninput=e=>{fd=+e.target.value;document.getElementById('lFd').textContent=fd.toFixed(1);};
+document.getElementById('sF').oninput=e=>{F=+e.target.value;document.getElementById('lF').textContent=F;};
+document.getElementById('sMu').oninput=e=>{mu=+e.target.value*1e-3;document.getElementById('lMu').textContent=(+e.target.value).toFixed(1);};
+document.getElementById('sL').oninput=e=>{Lm=+e.target.value/100;document.getElementById('lL').textContent=Lm.toFixed(2);};
+document.getElementById('sDamp').oninput=e=>{damp=+e.target.value/100;document.getElementById('lDamp').textContent=damp.toFixed(2);};
+document.getElementById('btn').onclick=function(){paused=!paused;this.textContent=paused?'â–¶ Reanudar':'â¸ Pausar';};
+
+function calc(){
+  const v=Math.sqrt(F/mu);
+  const f1=v/(2*Lm);
+  // Find closest resonance
+  const n=Math.max(1,Math.round(fd/f1));
+  const fn=n*f1;
+  const deltaF=fd-fn;
+  const Q=20*(1-damp); // Quality factor
+  const relAmp=1/Math.sqrt(1+(Q*deltaF/fn)**2);
+  return{v,f1,n,fn,deltaF,relAmp,Q};
+}
+
+const SX=()=>W*0.2,SY=()=>H*0.52,SW=()=>W*0.6;
+
+function loop(ts){
+  const dt=lastT?Math.min((ts-lastT)/1000,0.05):0.016;
+  lastT=ts;
+  if(!paused){
+    t+=dt;
+    const{relAmp}=calc();
+    currentAmp+=(relAmp-currentAmp)*dt*5;
+  }
+  refresh();draw();
+  requestAnimationFrame(loop);
+}
+
+function refresh(){
+  const{v,f1,n,fn,deltaF,relAmp}=calc();
+  const pct=(currentAmp*100).toFixed(1);
+  const status=currentAmp>0.85?'ðŸ”¥ RESONANCIA':currentAmp>0.5?'âš¡ Cerca':currentAmp>0.2?'ã€° Parcial':'âŒ Lejos';
+  document.getElementById('dFd').textContent=fd.toFixed(1)+' Hz';
+  document.getElementById('dF1').textContent=f1.toFixed(1)+' Hz';
+  document.getElementById('dResN').textContent='n = '+n+' ('+fn.toFixed(1)+' Hz)';
+  document.getElementById('dAmp').textContent=pct+' %';
+  document.getElementById('dAmp').className='dv '+(currentAmp>0.8?'green':currentAmp>0.4?'amber':'red');
+  document.getElementById('dDf').textContent=(deltaF>=0?'+':'')+deltaF.toFixed(2)+' Hz';
+  document.getElementById('dDf').className='dv '+(Math.abs(deltaF)<2?'green':Math.abs(deltaF)<10?'amber':'red');
+  document.getElementById('dStatus').textContent=status;
+  document.getElementById('dStatus').className='dv '+(currentAmp>0.85?'green':currentAmp>0.5?'amber':'red');
+}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  const bg=ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,'#07080f');bg.addColorStop(1,'#04050a');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(80,30,100,0.06)';ctx.lineWidth=1;
+  for(let x=0;x<W;x+=70){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=70){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  const sx=SX(),sy=SY(),sw=SW();
+  const{v,f1,n,fn,deltaF,relAmp,Q}=calc();
+  const omega=2*Math.PI*fd;
+  const maxAmp=H*0.18*currentAmp;
+
+  // Draw excitation source (left side)
+  drawExciter(sx,sy,fd);
+
+  // String vibration
+  ctx.beginPath();ctx.moveTo(sx,sy);
+  for(let px=0;px<=sw;px+=1.5){
+    const x_norm=px/sw;
+    // Driven oscillation â€” if near resonance, excites modes
+    const y=Math.sin(n*Math.PI*x_norm)*Math.sin(omega*t)*maxAmp;
+    const noise=currentAmp<0.5?Math.sin(Math.random()*100)*maxAmp*0.04*(1-currentAmp*2):0;
+    ctx.lineTo(sx+px,sy+y+noise);
+  }
+  // Color: red at resonance, blue otherwise
+  const r=Math.round(236*(1-currentAmp)+96*currentAmp);
+  const g_=Math.round(72*(1-currentAmp)+165*currentAmp);
+  const b=Math.round(153*(1-currentAmp)+250*currentAmp);
+  ctx.strokeStyle=`rgb(${r},${g_},${b})`;
+  ctx.lineWidth=2+currentAmp*3;ctx.lineCap='round';ctx.stroke();
+
+  // Fill
+  ctx.beginPath();ctx.moveTo(sx,sy);
+  for(let px=0;px<=sw;px+=2){
+    const y=Math.sin(n*Math.PI*(px/sw))*Math.sin(omega*t)*maxAmp;
+    ctx.lineTo(sx+px,sy+y);
+  }
+  ctx.lineTo(sx+sw,sy);ctx.lineTo(sx,sy);ctx.closePath();
+  ctx.fillStyle=`rgba(${r},${g_},${b},0.12)`;ctx.fill();
+
+  // Resonance glow when near resonance
+  if(currentAmp>0.6){
+    const glow=ctx.createRadialGradient(sx+sw/2,sy,0,sx+sw/2,sy,sw*0.5);
+    const gAlpha=((currentAmp-0.6)/0.4)*0.15;
+    glow.addColorStop(0,`rgba(236,72,153,${gAlpha})`);glow.addColorStop(1,'transparent');
+    ctx.fillStyle=glow;ctx.beginPath();ctx.ellipse(sx+sw/2,sy,sw*0.5,maxAmp*2+40,0,0,Math.PI*2);ctx.fill();
+  }
+
+  // Endpoints
+  drawEndpoint2(sx,sy);drawEndpoint2(sx+sw,sy);
+
+  // Amplitude response spectrum
+  drawSpectrum(sx,sy+H*0.25,sw,f1);
+
+  // Top display
+  const col=currentAmp>0.8?'rgba(52,211,153,0.95)':currentAmp>0.4?'rgba(251,191,36,0.95)':'rgba(236,72,153,0.9)';
+  ctx.font='bold 22px JetBrains Mono';ctx.textAlign='center';
+  ctx.fillStyle=col;
+  ctx.fillText(`fd = ${fd.toFixed(1)} Hz  â†’  A = ${(currentAmp*100).toFixed(1)}%`,W/2,H*0.14);
+  ctx.font='13px Inter';ctx.fillStyle='rgba(148,163,184,0.7)';
+  ctx.fillText(`Resonancia en n=${n}: f${n} = ${fn.toFixed(1)} Hz  |  Î”f = ${(deltaF>=0?'+':'')+deltaF.toFixed(2)} Hz`,W/2,H*0.14+28);
+}
+
+function drawExciter(x,y,f){
+  const pulse=Math.sin(2*Math.PI*f*t);
+  const g=ctx.createRadialGradient(x-18,y,0,x-18,y,22);
+  g.addColorStop(0,`rgba(236,72,153,${0.4+0.4*Math.abs(pulse)})`);g.addColorStop(1,'transparent');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x-18,y,22,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='rgba(236,72,153,0.7)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(x-30,y+pulse*12);ctx.lineTo(x-6,y+pulse*12);ctx.stroke();
+  ctx.fillStyle='rgba(236,72,153,0.6)';ctx.font='10px Inter';ctx.textAlign='center';
+  ctx.fillText('Exc.',x-18,y+38);
+}
+
+function drawEndpoint2(x,y){
+  ctx.fillStyle='rgba(30,10,40,0.95)';ctx.fillRect(x-7,y-35,14,70);
+  ctx.strokeStyle='rgba(236,72,153,0.4)';ctx.lineWidth=2;ctx.strokeRect(x-7,y-35,14,70);
+  ctx.strokeStyle='rgba(236,72,153,0.5)';ctx.lineWidth=1.5;
+  for(let i=-28;i<=28;i+=7){ctx.beginPath();ctx.moveTo(x-7,y+i);ctx.lineTo(x+7,y+i+5);ctx.stroke();}
+}
+
+function drawSpectrum(sx,sy,sw,f1){
+  const sh=H*0.12,bx=sx,by=sy;
+  ctx.fillStyle='rgba(7,8,22,0.8)';ctx.strokeStyle='rgba(236,72,153,0.12)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.roundRect(bx-8,by-8,sw+16,sh+16,8);ctx.fill();ctx.stroke();
+
+  // Frequency axis
+  ctx.strokeStyle='rgba(100,116,139,0.3)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(bx,by+sh);ctx.lineTo(bx+sw,by+sh);ctx.stroke();
+
+  const maxF=f1*8;
+  const pxPerHz=sw/maxF;
+
+  // Draw peaks for each harmonic
+  for(let ni=1;ni<=7;ni++){
+    const fn2=ni*f1;
+    const px=fn2*pxPerHz;
+    if(px>sw)break;
+    const peakH=sh*0.85;
+    // Lorentzian peak
+    for(let dx=-40;dx<=40;dx+=1){
+      const fx=fn2+dx*(maxF/sw);
+      const relA=1/(1+((fd-fn2)/Math.max(f1*0.05,1))**2)*0.1;
+      const a=peakH*(1/(1+(dx/(Math.max(3,10-ni*0.5)))**2));
+      const bx2=bx+px+dx;
+      if(bx2<bx||bx2>bx+sw)continue;
+      // Color
+      const isActive=ni===Math.round(fd/f1);
+      ctx.strokeStyle=isActive?`rgba(52,211,153,${a/peakH})`:
+        `rgba(${Math.round(236*(1-ni/7)+96*(ni/7))},${Math.round(72+ni*10)},${Math.round(153+ni*10)},${a/peakH*0.5})`;
+      ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(bx2,by+sh);ctx.lineTo(bx2,by+sh-a);ctx.stroke();
+    }
+    // Label
+    ctx.fillStyle=Math.round(fd/f1)===ni?'rgba(52,211,153,0.9)':'rgba(100,116,139,0.5)';
+    ctx.font='9px JetBrains Mono';ctx.textAlign='center';
+    ctx.fillText(`f${ni}`,bx+px,by+sh+12);
+  }
+
+  // Current frequency marker
+  const fdx=Math.min(fd*pxPerHz,sw);
+  ctx.strokeStyle='rgba(236,72,153,0.9)';ctx.lineWidth=2;ctx.setLineDash([4,3]);
+  ctx.beginPath();ctx.moveTo(bx+fdx,by);ctx.lineTo(bx+fdx,by+sh);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='rgba(236,72,153,0.8)';ctx.font='10px Inter';ctx.textAlign='center';
+  ctx.fillText('fd',bx+fdx,by-6);
+  ctx.fillStyle='rgba(100,116,139,0.6)';ctx.font='10px Inter';ctx.textAlign='left';
+  ctx.fillText('Espectro de respuesta',bx+2,by-6);
+}
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
+
+

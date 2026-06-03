@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cuerdas Tensas | Cuaderno Interactivo</title>
+  <meta
+    name="description"
+    content="Cuaderno interactivo sobre cuerdas tensas, ondas viajeras, modos normales, energia, Fourier y laboratorios visuales."
+  >
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap"
+    rel="stylesheet"
+  >
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="intro-screen" id="introScreen" aria-label="Portada del proyecto">
+    <div class="intro-backdrop"></div>
+    <div class="intro-glow intro-glow-a"></div>
+    <div class="intro-glow intro-glow-b"></div>
+    <section class="intro-panel intro-panel-strings">
+      <div class="intro-copy-block">
+        <p class="eyebrow intro-kicker">Fisica III | Cuaderno inmersivo</p>
+        <h1>Cuerdas tensas</h1>
+        <p class="intro-copy">
+          Una experiencia web para leer la cuerda como sistema de ondas: velocidad,
+          reflexion, modos normales, armonicos, energia y superposicion en una sola libreta interactiva.
+        </p>
+
+        <div class="intro-credit-grid" aria-label="Datos del proyecto">
+          <article class="intro-credit-card">
+            <span class="intro-credit-label">Estudiante</span>
+            <strong>Steve David Franco Jimenez</strong>
+          </article>
+          <article class="intro-credit-card">
+            <span class="intro-credit-label">Codigo</span>
+            <strong>1125080296</strong>
+          </article>
+          <article class="intro-credit-card">
+            <span class="intro-credit-label">Materia</span>
+            <strong>Fisica III</strong>
+          </article>
+        </div>
+
+        <div class="intro-actions">
+          <button class="paper-btn intro-enter-btn" id="enterSiteBtn" type="button">
+            Entrar al cuaderno
+          </button>
+          <a class="glass-link" href="cuerdas_tensas.pdf" target="_blank" rel="noreferrer">
+            Abrir PDF base
+          </a>
+        </div>
+      </div>
+
+      <figure class="intro-figure intro-figure-stage">
+        <div class="string-stage">
+          <canvas id="introStringCanvas" aria-hidden="true"></canvas>
+          <div class="stage-caption">Portada dinamica: pulsos, reflexion y modos</div>
+        </div>
+      </figure>
+    </section>
+  </div>
+
+  <div class="ambient-layer" aria-hidden="true">
+    <div class="ambient-blob ambient-blob-a"></div>
+    <div class="ambient-blob ambient-blob-b"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <div class="site-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <p class="eyebrow">Cuaderno de estudio</p>
+        <h1>Cuerdas Tensas</h1>
+        <p class="brand-copy">
+          PDF reconstruido + teoria ampliada + laboratorios + chatbot local.
+        </p>
+      </div>
+
+      <div class="topbar-actions">
+        <nav class="main-nav" aria-label="Secciones principales">
+          <button class="nav-pill is-active" data-view-target="home" type="button">Inicio</button>
+          <button class="nav-pill" data-view-target="notebook" type="button">Cuaderno</button>
+          <button class="nav-pill" data-view-target="labs" type="button">Laboratorios</button>
+          <button class="nav-pill" data-view-target="sources" type="button">Fuentes</button>
+        </nav>
+
+        <div class="toolbar-strip">
+          <div class="theme-picker" aria-label="Temas visuales">
+            <button class="theme-dot dot-dark active" data-theme="dark" type="button" title="Dark"></button>
+            <button class="theme-dot dot-light" data-theme="light" type="button" title="Light"></button>
+            <button class="theme-dot dot-forest" data-theme="forest" type="button" title="Forest"></button>
+            <button class="theme-dot dot-sunset" data-theme="sunset" type="button" title="Sunset"></button>
+            <button class="theme-dot dot-ocean" data-theme="ocean" type="button" title="Ocean"></button>
+            <button class="theme-dot dot-neon" data-theme="neon" type="button" title="Neon"></button>
+            <button class="theme-dot dot-aurora" data-theme="aurora" type="button" title="Aurora"></button>
+          </div>
+
+          <div class="status-pill">
+            <span class="status-dot"></span>
+            10 hojas + 7 laboratorios + chat local
+          </div>
+
+          <div class="clock-card">
+            <span id="dateLabel">Cargando fecha</span>
+            <strong id="clockLabel">--:--</strong>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section id="view-home" class="view is-active" aria-labelledby="homeTitle">
+        <section class="hero-layout hero-layout-strings">
+          <article class="hero-note">
+            <p class="eyebrow">Ruta sugerida</p>
+            <h2 id="homeTitle">De una cuerda perturbada a una serie completa de armonicos</h2>
+            <p class="hero-copy">
+              Esta version toma el PDF de cuerdas tensas y lo convierte en un cuaderno mas claro:
+              explica la velocidad $v=\sqrt{F/\mu}$, la ecuacion de onda, los modos normales,
+              la energia, las condiciones de contorno y la serie de Fourier con lenguaje visual.
+            </p>
+
+            <div class="fact-strip">
+              <article class="fact-chip">
+                <strong>Sistema</strong>
+                <span>cuerda fija, tension y densidad lineal</span>
+              </article>
+              <article class="fact-chip">
+                <strong>Modelo</strong>
+                <span>$$\partial_t^2 y = v^2 \partial_x^2 y$$</span>
+              </article>
+              <article class="fact-chip">
+                <strong>Fenomenos</strong>
+                <span>reflexion, nodos, vientres, armonicos y timbre</span>
+              </article>
+            </div>
+
+            <div class="hero-actions">
+              <button class="paper-btn" data-view-target="notebook" data-page-target="0" type="button">
+                Abrir cuaderno
+              </button>
+              <button class="paper-btn secondary" data-view-target="labs" type="button">
+                Ir al laboratorio
+              </button>
+            </div>
+          </article>
+
+          <aside class="hero-visual-stack">
+            <article class="hero-cover-card hero-cover-card-live">
+              <div class="hero-ribbon">Portada viva del proyecto</div>
+              <div class="hero-canvas-shell">
+                <canvas id="heroStringCanvas" aria-hidden="true"></canvas>
+                <div class="hero-cover-overlay">
+                  <span class="hero-cover-pill">Tema central</span>
+                  <strong>Modos normales en una cuerda real</strong>
+                </div>
+              </div>
+            </article>
+
+            <article class="hero-summary-card">
+              <p class="eyebrow">Curiosidad del tema</p>
+              <ul class="plain-list">
+                <li>Si duplicas la tension de una cuerda, su rapidez no se duplica: solo aumenta por la raiz cuadrada de 2.</li>
+                <li>El segundo armonico no suena como una nota cualquiera: vibra exactamente al doble de la frecuencia fundamental.</li>
+                <li>El punto donde pulsas una cuerda cambia el timbre porque excita armonicos distintos con diferente intensidad.</li>
+              </ul>
+            </article>
+          </aside>
+        </section>
+
+        <section class="section-block">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Cuaderno principal</p>
+              <h3>Mapa de estudio</h3>
+            </div>
+            <button class="paper-link-btn" data-view-target="notebook" data-page-target="0" type="button">
+              Ver las 10 hojas
+            </button>
+          </div>
+          <div class="module-grid" id="moduleGrid"></div>
+        </section>
+
+        <section class="section-block split-section split-section-featured">
+          <article class="feature-panel feature-panel-wide">
+            <div class="section-heading compact">
+              <div>
+                <p class="eyebrow">Tema eje</p>
+                <h3>La cuerda como laboratorio ideal de ondas mecanicas</h3>
+              </div>
+            </div>
+            <p class="section-copy">
+              Aqui la teoria no se queda en formulas sueltas. Cada hoja conecta una cantidad fisica con una escena:
+              la tension acelera la propagacion, la reflexion cambia fase, la longitud cuantiza los modos y el timbre
+              nace cuando varios armonicos vibran al mismo tiempo.
+            </p>
+            <div class="preview-swatch-grid">
+              <article class="preview-swatch">
+                <span>01</span>
+                <strong>Velocidad y ecuacion</strong>
+              </article>
+              <article class="preview-swatch">
+                <span>02</span>
+                <strong>Reflexion y estacionarias</strong>
+              </article>
+              <article class="preview-swatch">
+                <span>03</span>
+                <strong>Armonicos y energia</strong>
+              </article>
+              <article class="preview-swatch">
+                <span>04</span>
+                <strong>Contorno y Fourier</strong>
+              </article>
+            </div>
+          </article>
+
+          <article class="feature-panel feature-panel-image">
+            <div class="cover-photo-stack">
+              <img src="imagenes/cuerdas-tensas.jpg" alt="Imagen de apoyo para cuerdas tensas">
+              <div class="cover-photo-note">
+                <strong>Visual del tema</strong>
+                <span>Cuerdas tensas, vibracion transversal y modos propios</span>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section class="section-block">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Laboratorio visual</p>
+              <h3>Animaciones y simulaciones del proyecto</h3>
+            </div>
+            <button class="paper-link-btn" data-view-target="labs" type="button">
+              Abrir laboratorio completo
+            </button>
+          </div>
+          <div class="lab-preview-grid" id="homeLabGrid"></div>
+        </section>
+
+        <section class="section-block media-grid" id="videoGuideSection">
+          <article class="feature-panel media-card video-card">
+            <div class="section-heading compact">
+              <div>
+                <p class="eyebrow">Video recomendado</p>
+                <h3>Cuerdas tensas en video</h3>
+              </div>
+            </div>
+            <div class="video-frame video-poster">
+              <a
+                id="videoGuideLink"
+                class="video-poster-link"
+                href="https://youtu.be/6_V578rP-E8"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Abrir video de cuerdas tensas"
+              >
+                <img
+                  src="imagenes/cuerdas-tensas.jpg"
+                  alt="Caratula del video de cuerdas tensas"
+                >
+                <span class="video-play-badge" aria-hidden="true">&#9654;</span>
+                <span class="video-poster-caption">Abrir video</span>
+              </a>
+            </div>
+            <p class="section-copy media-copy">
+              Esta referencia audiovisual complementa el cuaderno con una explicacion directa
+              de vibraciones en cuerdas, modos normales y frecuencias armonicas.
+            </p>
+          </article>
+
+          <article class="feature-panel media-card qr-card">
+            <div class="section-heading compact">
+              <div>
+                <p class="eyebrow">Acceso rapido</p>
+                <h3>Link directo y codigo QR</h3>
+              </div>
+            </div>
+            <figure class="qr-figure qr-dynamic-figure">
+              <img src="imagenes/video_cuerdas_tensas_qr.png" alt="Codigo QR del video de cuerdas tensas">
+            </figure>
+            <a class="glass-link" href="https://youtu.be/6_V578rP-E8" target="_blank" rel="noreferrer">
+              Abrir en YouTube
+            </a>
+            <div class="video-link-box">
+              <span>Link</span>
+              <code>https://youtu.be/6_V578rP-E8</code>
+            </div>
+          </article>
+        </section>
+      </section>
+
+      <section id="view-notebook" class="view" aria-labelledby="notebookTitle">
+        <div class="notebook-shell" id="notebookShell">
+          <div class="notebook-topbar">
+            <div>
+              <p class="eyebrow">Cuaderno escolar interactivo</p>
+              <h2 id="notebookTitle">Hojas de cuerdas tensas</h2>
+            </div>
+          </div>
+
+          <div class="chapter-tabs" id="chapterTabs" aria-label="Pestanas del cuaderno"></div>
+
+          <div class="spread-stage" id="spreadStage">
+            <div class="spread-shadow spread-shadow-a" aria-hidden="true"></div>
+            <div class="spread-shadow spread-shadow-b" aria-hidden="true"></div>
+            <div class="spread-book-shell" id="paperSheetShell">
+              <article class="spread-book is-visible" id="paperSheet"></article>
+            </div>
+          </div>
+
+          <div class="notebook-footer">
+            <div class="notebook-controls is-dock">
+              <button class="paper-btn secondary" id="prevPageBtn" type="button">Hoja anterior</button>
+              <div class="page-indicator" id="pageIndicator">Hoja 1 / 10</div>
+              <button class="paper-btn" id="nextPageBtn" type="button">Hoja siguiente</button>
+              <button class="paper-btn secondary notebook-size-btn" id="toggleNotebookSizeBtn" type="button" aria-pressed="false">
+                Pantalla grande
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-labs" class="view" aria-labelledby="labsTitle">
+        <section class="section-block">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Simulaciones propias</p>
+              <h2 id="labsTitle">Laboratorio de cuerdas tensas</h2>
+            </div>
+          </div>
+          <p class="section-copy labs-intro">
+            Aqui estan las animaciones dedicadas al tema: velocidad de propagacion, ondas estacionarias,
+            resonancia, superposicion y batidos, energia y potencia, reflexion y transmision, e instrumentos con Fourier.
+          </p>
+          <div class="lab-grid" id="labGrid"></div>
+        </section>
+      </section>
+
+      <section id="view-sources" class="view" aria-labelledby="sourcesTitle">
+        <div class="source-layout">
+          <article class="source-paper">
+            <div class="section-heading compact">
+              <div>
+                <p class="eyebrow">Material base de esta carpeta</p>
+                <h2 id="sourcesTitle">PDF original y expansion realizada</h2>
+              </div>
+            </div>
+            <p class="section-copy">
+              El PDF de esta carpeta aporta la columna central del tema: cuerda tensa,
+              velocidad de onda, estacionarias, nodos, armonicos, energia, ejemplos,
+              condiciones de contorno y serie de Fourier. Este sitio extiende esa base
+              con navegacion, imagenes originales, laboratorio y asistencia local.
+            </p>
+            <div class="source-gallery" id="sourceGallery"></div>
+          </article>
+
+          <aside class="source-side">
+            <article class="side-card">
+              <p class="eyebrow">Lo que se amplio</p>
+              <ul class="plain-list">
+                <li>Lectura fisica paso a paso para cada formula principal del PDF.</li>
+                <li>Imagenes nuevas y no repetidas a lo largo de las 10 hojas del cuaderno.</li>
+                <li>Laboratorios sincronizados con velocidad, modos, energia y Fourier.</li>
+                <li>Chatbot con base local y accesos directos a hojas, video y animaciones.</li>
+              </ul>
+            </article>
+
+            <article class="side-card">
+              <p class="eyebrow">Recursos</p>
+              <div class="resource-links">
+                <a class="glass-link" href="cuerdas_tensas.pdf" target="_blank" rel="noreferrer">Abrir PDF completo</a>
+                <button class="glass-link as-button" data-view-target="notebook" data-page-target="0" type="button">Ir al cuaderno</button>
+                <button class="glass-link as-button" data-view-target="labs" type="button">Ir a laboratorios</button>
+              </div>
+            </article>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <button class="chat-fab" id="chatFab" type="button" aria-label="Abrir asistente del cuaderno">
+    <span class="chat-fab-ring" aria-hidden="true"></span>
+    <img id="chatFabImg" class="chat-fab-img" src="imagenes/ai_assistant.png" alt="Chatbot del cuaderno">
+    <span class="chat-fab-bubble">Asistente del cuaderno</span>
+  </button>
+
+  <div class="chat-window" id="chatWindow" aria-live="polite" aria-label="Tutor virtual de cuerdas tensas">
+    <div class="chat-header" id="chatDragHandle">
+      <div class="chat-header-left">
+        <div id="chatAvatar" class="chat-avatar-frame">
+          <img src="imagenes/ai_assistant.png" alt="Avatar del asistente">
+        </div>
+        <div>
+          <div class="chat-name" id="chatName">Asistente de cuerdas</div>
+          <div class="chat-status"><span class="status-dot"></span> En linea</div>
+        </div>
+      </div>
+      <div class="chat-header-actions">
+        <button class="chat-icon-btn" id="chatConfigBtn" type="button" aria-label="Configurar API" title="Configurar API">&#128273;</button>
+        <button class="chat-icon-btn" id="chatScientistBtn" type="button" aria-label="Cambiar experto" title="Cambiar experto">&#128101;</button>
+        <button class="chat-icon-btn" id="chatCloseBtn" type="button" aria-label="Cerrar chat" title="Cerrar chat">&#10005;</button>
+      </div>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-msg bot">
+        <div class="msg-bubble">
+          Puedo resumir el cuaderno, explicar formulas, llevarte a una hoja o abrir un laboratorio concreto.
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-quick-actions" id="chatQuickActions">
+      <button class="chat-action-btn" id="chatActionNotebook" type="button"><span class="action-icon">&#128218;</span>Cuaderno</button>
+      <button class="chat-action-btn" id="chatActionVideo" type="button"><span class="action-icon">&#9654;</span>Video</button>
+      <button class="chat-action-btn" id="chatActionLabs" type="button"><span class="action-icon">&#129514;</span>Laboratorio</button>
+      <button class="chat-action-btn" id="chatActionModes" type="button"><span class="action-icon">&#8767;</span>Modos</button>
+      <button class="chat-action-btn" id="chatActionSpeed" type="button"><span class="action-icon">&#8640;</span>Velocidad</button>
+      <button class="chat-action-btn" id="chatActionHome" type="button"><span class="action-icon">&#8962;</span>Inicio</button>
+    </div>
+
+    <div class="chat-config hidden" id="chatConfigPanel" aria-label="Configuracion del chatbot">
+      <label class="chat-label" for="chatApiKeyInput">API key</label>
+      <input id="chatApiKeyInput" class="chat-input" type="password" placeholder="sk-...">
+      <label class="chat-label" for="chatModelInput">Modelo</label>
+      <input id="chatModelInput" class="chat-input" type="text" placeholder="gpt-4o-mini">
+      <button class="paper-btn" id="saveApiBtn" type="button">Guardar configuracion</button>
+      <p class="chat-helper">
+        Si no guardas una clave, el chat responde usando la base local del cuaderno y de las animaciones.
+      </p>
+    </div>
+
+    <div class="chat-input-area">
+      <button class="chat-media-btn" id="chatCameraBtn" type="button" aria-label="Camara o subir imagen" title="Camara o subir imagen">&#128247;</button>
+      <button class="chat-media-btn" id="micBtn" type="button" aria-label="Microfono" title="Microfono">&#127908;</button>
+      <div id="imagePreviewArea" class="chat-image-preview hidden">
+        <img id="attachedImagePreview" alt="Imagen adjunta para el chatbot">
+        <button id="removeAttachedImageBtn" class="chat-image-remove" type="button" aria-label="Quitar imagen adjunta">&#10005;</button>
+      </div>
+      <input
+        class="chat-input"
+        id="chatInput"
+        type="text"
+        placeholder="Pregunta por tension, mu, armonicos, Fourier, nodos o energia..."
+      >
+      <button class="chat-send-btn" id="sendChatBtn" type="button" aria-label="Enviar mensaje">&#10148;</button>
+    </div>
+  </div>
+
+  <div class="camera-modal hidden" id="cameraModal" aria-label="Capturar o subir imagen">
+    <div class="camera-panel">
+      <h3>Capturar o subir imagen</h3>
+      <video id="cameraStream" autoplay playsinline class="hidden"></video>
+      <canvas id="cameraCanvas" class="hidden"></canvas>
+      <img id="cameraPreview" alt="Vista previa de la imagen capturada" class="hidden">
+      <div class="camera-actions">
+        <button class="paper-btn" id="btnStartCam" type="button">Tomar foto</button>
+        <button class="paper-btn hidden" id="btnCapture" type="button">Capturar</button>
+        <label class="paper-btn secondary camera-upload-label">
+          Subir
+          <input id="cameraUploadInput" type="file" accept="image/*" hidden>
+        </label>
+        <button class="paper-btn hidden" id="btnUseImage" type="button">Usar imagen</button>
+      </div>
+      <button class="glass-link camera-cancel-btn" id="closeCameraModalBtn" type="button">Cancelar</button>
+    </div>
+  </div>
+
+  <div class="scientist-overlay" id="scientistOverlay">
+    <div class="scientist-modal">
+      <p class="eyebrow">Especialistas del chatbot</p>
+      <h2>Elige un modo de explicacion</h2>
+      <p class="section-copy">
+        Cada experto enfatiza una mirada distinta sobre cuerdas tensas y sus modos de vibracion.
+      </p>
+      <div class="scientist-grid" id="scientistSelector"></div>
+    </div>
+  </div>
+
+  <div class="cinematic-overlay" id="cinematicOverlay">
+    <div class="cinematic-content">
+      <div class="cinematic-icon" id="cinematicIcon"></div>
+      <h2 id="cinematicName"></h2>
+      <p id="cinematicQuote"></p>
+    </div>
+  </div>
+
+  <div class="media-viewer-overlay" id="mediaViewerOverlay" aria-hidden="true">
+    <div class="media-viewer-shell">
+      <div class="media-viewer-topbar">
+        <div>
+          <p class="eyebrow">Apertura automatica</p>
+          <h3 id="mediaViewerTitle">Contenido interactivo</h3>
+        </div>
+        <div class="media-viewer-actions">
+          <a class="glass-link" id="mediaViewerExternalLink" href="#" target="_blank" rel="noreferrer">Abrir aparte</a>
+          <button class="chat-icon-btn media-viewer-close" id="mediaViewerCloseBtn" type="button" aria-label="Cerrar visor">&#10005;</button>
+        </div>
+      </div>
+      <div class="media-viewer-frame-wrap">
+        <iframe id="mediaViewerFrame" title="Visor multimedia del proyecto" allow="autoplay; fullscreen; clipboard-write; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

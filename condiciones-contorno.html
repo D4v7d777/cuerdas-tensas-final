@@ -1,0 +1,276 @@
+﻿<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="lab-animation-theme.css">
+<title>Cuerdas Tensas â€” SuperposiciÃ³n de Ondas y Batidos</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#07080f;color:#e2e8f0;font-family:'Inter',sans-serif;overflow:hidden;height:100vh;}
+canvas{position:absolute;top:0;left:0;}
+#topbar{position:absolute;top:0;left:0;right:0;background:linear-gradient(90deg,rgba(7,8,20,0.97),rgba(5,20,20,0.97));backdrop-filter:blur(14px);border-bottom:1px solid rgba(34,211,238,0.25);padding:11px 24px;display:flex;align-items:center;gap:14px;z-index:10;}
+#topbar h1{font-size:17px;font-weight:700;background:linear-gradient(120deg,#22d3ee,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap;}
+.badge{background:rgba(34,211,238,0.12);border:1px solid rgba(34,211,238,0.3);border-radius:20px;padding:3px 12px;font-size:11px;color:#22d3ee;}
+#btn{background:linear-gradient(135deg,#0891b2,#6d28d9);border:none;border-radius:8px;padding:6px 18px;color:#fff;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;margin-left:auto;}
+#panel-left{position:absolute;left:16px;top:62px;background:rgba(7,8,22,0.94);backdrop-filter:blur(16px);border:1px solid rgba(34,211,238,0.2);border-radius:16px;padding:20px;width:236px;z-index:5;}
+#panel-right{position:absolute;right:16px;top:62px;background:rgba(7,8,22,0.94);backdrop-filter:blur(16px);border:1px solid rgba(34,211,238,0.2);border-radius:16px;padding:20px;width:218px;z-index:5;}
+.sec{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#0891b2;margin-bottom:15px;font-weight:600;}
+.sl-row{margin-bottom:14px;}
+.sl-label{font-size:11px;color:#94a3b8;display:flex;justify-content:space-between;margin-bottom:5px;}
+.sl-val{color:#22d3ee;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;}
+input[type=range]{width:100%;height:4px;background:rgba(255,255,255,0.08);border-radius:2px;outline:none;-webkit-appearance:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#a78bfa);cursor:pointer;}
+.wave-indicator{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:8px 10px;border-radius:8px;border:1px solid;}
+.data-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
+.data-row:last-child{border-bottom:none;}
+.dk{font-size:11px;color:#64748b;}
+.dv{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;}
+.cyan{color:#22d3ee;} .blue{color:#60a5fa;} .purple{color:#a78bfa;} .green{color:#34d399;} .amber{color:#fbbf24;}
+#eq-bar{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:rgba(7,8,22,0.94);backdrop-filter:blur(16px);border:1px solid rgba(34,211,238,0.25);border-radius:14px;padding:11px 26px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#22d3ee;white-space:nowrap;z-index:5;display:flex;gap:24px;align-items:center;}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="topbar">
+  <h1>ã€° SuperposiciÃ³n de Ondas â€” Batidos y Principio de SuperposiciÃ³n</h1>
+  <span class="badge">AnimaciÃ³n 4 / 7</span>
+  <div class="theme-tray compact">
+  <button class="theme-btn btn-dark" data-theme="dark" type="button" aria-label="Tema dark"></button>
+  <button class="theme-btn btn-light" data-theme="light" type="button" aria-label="Tema light"></button>
+  <button class="theme-btn btn-forest" data-theme="forest" type="button" aria-label="Tema forest"></button>
+  <button class="theme-btn btn-sunset" data-theme="sunset" type="button" aria-label="Tema sunset"></button>
+  <button class="theme-btn btn-ocean" data-theme="ocean" type="button" aria-label="Tema ocean"></button>
+  <button class="theme-btn btn-neon" data-theme="neon" type="button" aria-label="Tema neon"></button>
+  <button class="theme-btn btn-aurora" data-theme="aurora" type="button" aria-label="Tema aurora"></button>
+</div>
+  <button id="btn">â¸ Pausar</button>
+</div>
+<div id="panel-left">
+  <div class="sec">Onda 1 (Azul)</div>
+  <div class="sl-row">
+    <div class="sl-label">fâ‚ <span class="sl-val" id="lF1">440</span> Hz</div>
+    <input type="range" id="sF1" min="50" max="1200" value="440" step="1">
+  </div>
+  <div class="sl-row">
+    <div class="sl-label">Aâ‚ <span class="sl-val" id="lA1">1.00</span></div>
+    <input type="range" id="sA1" min="10" max="100" value="100" step="5">
+  </div>
+  <div class="sl-row">
+    <div class="sl-label">Ï†â‚ <span class="sl-val" id="lPh1">0</span>Â°</div>
+    <input type="range" id="sPh1" min="0" max="360" value="0" step="5">
+  </div>
+  <div class="sec" style="margin-top:6px;">Onda 2 (PÃºrpura)</div>
+  <div class="sl-row">
+    <div class="sl-label">fâ‚‚ <span class="sl-val" id="lF2">443</span> Hz</div>
+    <input type="range" id="sF2" min="50" max="1200" value="443" step="1">
+  </div>
+  <div class="sl-row">
+    <div class="sl-label">Aâ‚‚ <span class="sl-val" id="lA2">1.00</span></div>
+    <input type="range" id="sA2" min="10" max="100" value="100" step="5">
+  </div>
+  <div class="sl-row">
+    <div class="sl-label">Ï†â‚‚ <span class="sl-val" id="lPh2">0</span>Â°</div>
+    <input type="range" id="sPh2" min="0" max="360" value="0" step="5">
+  </div>
+</div>
+<div id="panel-right">
+  <div class="sec">AnÃ¡lisis de SuperposiciÃ³n</div>
+  <div class="data-row"><span class="dk">fâ‚</span><span class="dv blue" id="dF1">440 Hz</span></div>
+  <div class="data-row"><span class="dk">fâ‚‚</span><span class="dv purple" id="dF2">443 Hz</span></div>
+  <div class="data-row"><span class="dk">f_medio</span><span class="dv cyan" id="dFmed">441.5 Hz</span></div>
+  <div class="data-row"><span class="dk">f_batido |Î”f|</span><span class="dv amber" id="dFbat">3 Hz</span></div>
+  <div class="data-row"><span class="dk">T_batido</span><span class="dv green" id="dTbat">333 ms</span></div>
+  <div class="data-row"><span class="dk">Tipo superpos.</span><span class="dv" id="dType">Batidos</span></div>
+</div>
+<div id="eq-bar">
+  <span>y = Aâ‚sin(2Ï€fâ‚t+Ï†â‚) + Aâ‚‚sin(2Ï€fâ‚‚t+Ï†â‚‚)</span>
+  <span style="color:#64748b;">|</span>
+  <span>f_batido = |fâ‚âˆ’fâ‚‚|</span>
+</div>
+<script src="lab-theme.js"></script>
+<script>
+initializeLabTheme();
+const canvas=document.getElementById('c');
+const ctx=canvas.getContext('2d');
+let W,H;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+resize();window.addEventListener('resize',resize);
+
+let paused=false,t=0,lastT=0;
+let f1=440,f2=443,A1=1.0,A2=1.0,ph1=0,ph2=0;
+
+const sF1=document.getElementById('sF1');
+const sF2=document.getElementById('sF2');
+const sA1=document.getElementById('sA1');
+const sA2=document.getElementById('sA2');
+const sPh1=document.getElementById('sPh1');
+const sPh2=document.getElementById('sPh2');
+
+sF1.oninput=e=>{f1=+e.target.value;document.getElementById('lF1').textContent=f1;refresh();};
+sF2.oninput=e=>{f2=+e.target.value;document.getElementById('lF2').textContent=f2;refresh();};
+sA1.oninput=e=>{A1=+e.target.value/100;document.getElementById('lA1').textContent=A1.toFixed(2);};
+sA2.oninput=e=>{A2=+e.target.value/100;document.getElementById('lA2').textContent=A2.toFixed(2);};
+sPh1.oninput=e=>{ph1=+e.target.value*Math.PI/180;document.getElementById('lPh1').textContent=e.target.value;};
+sPh2.oninput=e=>{ph2=+e.target.value*Math.PI/180;document.getElementById('lPh2').textContent=e.target.value;};
+document.getElementById('btn').onclick=function(){paused=!paused;this.textContent=paused?'â–¶ Reanudar':'â¸ Pausar';};
+
+function refresh(){
+  const df=Math.abs(f1-f2);
+  const fmed=(f1+f2)/2;
+  const Tbat=df>0?1/df:Infinity;
+  const type=df<2?'Interferencia':df<10?'Batidos':df<50?'Batidos rÃ¡pidos':'Superpos. compleja';
+  document.getElementById('dF1').textContent=f1+' Hz';
+  document.getElementById('dF2').textContent=f2+' Hz';
+  document.getElementById('dFmed').textContent=fmed.toFixed(1)+' Hz';
+  document.getElementById('dFbat').textContent=df.toFixed(1)+' Hz';
+  document.getElementById('dTbat').textContent=df>0?(Tbat*1000).toFixed(1)+' ms':'âˆž';
+  document.getElementById('dType').textContent=type;
+}
+refresh();
+
+// Oscilloscope history
+const HIST=600;
+let histW1=[],histW2=[],histSum=[];
+
+function loop(ts){
+  const dt=lastT?Math.min((ts-lastT)/1000,0.05):0.016;
+  lastT=ts;
+  if(!paused){
+    t+=dt;
+    const y1=A1*Math.sin(2*Math.PI*f1*t+ph1);
+    const y2=A2*Math.sin(2*Math.PI*f2*t+ph2);
+    histW1.push(y1);histW2.push(y2);histSum.push(y1+y2);
+    if(histW1.length>HIST){histW1.shift();histW2.shift();histSum.shift();}
+  }
+  draw();
+  requestAnimationFrame(loop);
+}
+
+function drawOscilloscope(label,data,color,bx,by,bw,bh){
+  ctx.fillStyle='rgba(7,8,22,0.88)';ctx.strokeStyle=`rgba(${hexToRgb(color)},0.15)`;ctx.lineWidth=1;
+  ctx.beginPath();ctx.roundRect(bx,by,bw,bh,8);ctx.fill();ctx.stroke();
+  // Grid lines
+  ctx.strokeStyle='rgba(100,116,139,0.08)';ctx.lineWidth=1;
+  for(let i=1;i<4;i++){const x=bx+i*bw/4;ctx.beginPath();ctx.moveTo(x,by);ctx.lineTo(x,by+bh);ctx.stroke();}
+  ctx.beginPath();ctx.moveTo(bx,by+bh/2);ctx.lineTo(bx+bw,by+bh/2);ctx.stroke();
+  // Signal
+  if(data.length<2)return;
+  ctx.beginPath();
+  data.forEach((v,i)=>{
+    const x=bx+i/HIST*bw;const y=by+bh/2-v*(bh*0.42);
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.strokeStyle=color;ctx.lineWidth=1.8;ctx.stroke();
+  // Label
+  ctx.fillStyle=color;ctx.font='bold 10px Inter';ctx.textAlign='left';
+  ctx.fillText(label,bx+6,by+16);
+}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#07080f');bg.addColorStop(1,'#04050a');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(20,60,80,0.07)';ctx.lineWidth=1;
+  for(let x=0;x<W;x+=70){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=70){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  const df=Math.abs(f1-f2);
+  const fmed=(f1+f2)/2;
+
+  // String region (center) â€” show current instant of superposition
+  const sx=W*0.2,sy=H*0.5,sw=W*0.6;
+  const omega1=2*Math.PI*f1,omega2=2*Math.PI*f2;
+
+  // Wave 1
+  ctx.beginPath();ctx.moveTo(sx,sy);
+  for(let px=0;px<=sw;px+=1.5){
+    const x_n=px/sw;
+    const y=A1*Math.sin(omega1*t+ph1+x_n*Math.PI*4)*H*0.06;
+    ctx.lineTo(sx+px,sy-H*0.12+y);
+  }
+  ctx.strokeStyle='rgba(96,165,250,0.7)';ctx.lineWidth=2;ctx.stroke();
+
+  // Wave 2
+  ctx.beginPath();ctx.moveTo(sx,sy);
+  for(let px=0;px<=sw;px+=1.5){
+    const x_n=px/sw;
+    const y=A2*Math.sin(omega2*t+ph2+x_n*Math.PI*4)*H*0.06;
+    ctx.lineTo(sx+px,sy+H*0.12+y);
+  }
+  ctx.strokeStyle='rgba(167,139,250,0.7)';ctx.lineWidth=2;ctx.stroke();
+
+  // Superposition (main)
+  ctx.beginPath();ctx.moveTo(sx,sy);
+  for(let px=0;px<=sw;px+=1.5){
+    const x_n=px/sw;
+    const y1=A1*Math.sin(omega1*t+ph1+x_n*Math.PI*4);
+    const y2=A2*Math.sin(omega2*t+ph2+x_n*Math.PI*4);
+    const y=(y1+y2)*H*0.07;
+    ctx.lineTo(sx+px,sy+y);
+  }
+  ctx.strokeStyle='rgba(34,211,238,0.95)';ctx.lineWidth=3;ctx.stroke();
+
+  // Beat envelope
+  if(df>0&&df<100){
+    ctx.beginPath();ctx.moveTo(sx,sy);
+    for(let px=0;px<=sw;px+=2){
+      const x_n=px/sw;
+      const env=(A1+A2)*Math.cos(Math.PI*(f2-f1)*t+x_n*Math.PI*(f2-f1)/fmed)*H*0.07;
+      ctx.lineTo(sx+px,sy+env);
+    }
+    ctx.strokeStyle='rgba(251,191,36,0.3)';ctx.lineWidth=1.5;ctx.setLineDash([5,4]);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(sx,sy);
+    for(let px=0;px<=sw;px+=2){
+      const x_n=px/sw;
+      const env=-(A1+A2)*Math.cos(Math.PI*(f2-f1)*t+x_n*Math.PI*(f2-f1)/fmed)*H*0.07;
+      ctx.lineTo(sx+px,sy+env);
+    }
+    ctx.stroke();ctx.setLineDash([]);
+  }
+
+  // Endpoints
+  drawEnd(sx,sy);drawEnd(sx+sw,sy);
+
+  // Wave labels
+  ctx.fillStyle='rgba(96,165,250,0.8)';ctx.font='11px Inter';ctx.textAlign='left';
+  ctx.fillText(`Onda 1: fâ‚=${f1} Hz`,sx,sy-H*0.14);
+  ctx.fillStyle='rgba(167,139,250,0.8)';
+  ctx.fillText(`Onda 2: fâ‚‚=${f2} Hz`,sx,sy+H*0.17);
+  ctx.fillStyle='rgba(34,211,238,0.9)';
+  ctx.fillText('SuperposiciÃ³n yâ‚+yâ‚‚',sx+sw*0.4,sy-6);
+
+  // Oscilloscopes
+  const oH=H*0.16,oW=W*0.28,gapY=H*0.02;
+  const oy=H*0.72;
+  drawOscilloscope('yâ‚(t)',histW1,'#60a5fa',W*0.08,oy,oW,oH);
+  drawOscilloscope('yâ‚‚(t)',histW2,'#a78bfa',W*0.37,oy,oW,oH);
+  drawOscilloscope('yâ‚+yâ‚‚',histSum,'#22d3ee',W*0.65,oy,oW,oH);
+
+  // Beat info
+  if(df>0&&df<200){
+    ctx.fillStyle='rgba(251,191,36,0.9)';ctx.font='bold 22px JetBrains Mono';ctx.textAlign='center';
+    ctx.fillText(`f_batido = ${df.toFixed(1)} Hz`,W/2,H*0.14);
+    ctx.font='13px Inter';ctx.fillStyle='rgba(148,163,184,0.7)';
+    ctx.fillText(`T_batido = ${(1000/df).toFixed(1)} ms  |  f_medio = ${fmed.toFixed(1)} Hz`,W/2,H*0.14+28);
+  } else {
+    ctx.fillStyle='rgba(34,211,238,0.9)';ctx.font='bold 22px JetBrains Mono';ctx.textAlign='center';
+    ctx.fillText(`Î”f = ${df.toFixed(0)} Hz â€” SuperposiciÃ³n compleja`,W/2,H*0.14);
+  }
+}
+
+function drawEnd(x,y){
+  ctx.fillStyle='rgba(20,25,50,0.95)';ctx.fillRect(x-7,y-40,14,80);
+  ctx.strokeStyle='rgba(34,211,238,0.4)';ctx.lineWidth=2;ctx.strokeRect(x-7,y-40,14,80);
+  ctx.strokeStyle='rgba(34,211,238,0.4)';ctx.lineWidth=1.5;
+  for(let i=-33;i<=33;i+=7){ctx.beginPath();ctx.moveTo(x-7,y+i);ctx.lineTo(x+7,y+i+5);ctx.stroke();}
+}
+function hexToRgb(hex){const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return`${r},${g},${b}`;}
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
+
+

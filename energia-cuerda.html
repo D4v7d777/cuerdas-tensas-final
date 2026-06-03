@@ -1,0 +1,289 @@
+﻿<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="lab-animation-theme.css">
+<title>Cuerdas Tensas â€” EnergÃ­a y Potencia</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#07080f;color:#e2e8f0;font-family:'Inter',sans-serif;overflow:hidden;height:100vh;}
+canvas{position:absolute;top:0;left:0;}
+#topbar{position:absolute;top:0;left:0;right:0;background:linear-gradient(90deg,rgba(7,8,20,0.97),rgba(25,10,5,0.97));backdrop-filter:blur(14px);border-bottom:1px solid rgba(251,146,60,0.25);padding:11px 24px;display:flex;align-items:center;gap:14px;z-index:10;}
+#topbar h1{font-size:17px;font-weight:700;background:linear-gradient(120deg,#fb923c,#f59e0b,#fbbf24);-webkit-background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap;}
+.badge{background:rgba(251,146,60,0.12);border:1px solid rgba(251,146,60,0.3);border-radius:20px;padding:3px 12px;font-size:11px;color:#fb923c;}
+#btn{background:linear-gradient(135deg,#c2410c,#b45309);border:none;border-radius:8px;padding:6px 18px;color:#fff;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;margin-left:auto;}
+#panel-left{position:absolute;left:16px;top:62px;background:rgba(7,8,22,0.94);backdrop-filter:blur(16px);border:1px solid rgba(251,146,60,0.2);border-radius:16px;padding:20px;width:236px;z-index:5;}
+#panel-right{position:absolute;right:16px;top:62px;background:rgba(7,8,22,0.94);backdrop-filter:blur(16px);border:1px solid rgba(251,146,60,0.2);border-radius:16px;padding:20px;width:218px;z-index:5;}
+.sec{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#c2410c;margin-bottom:15px;font-weight:600;}
+.sl-row{margin-bottom:14px;}
+.sl-label{font-size:11px;color:#94a3b8;display:flex;justify-content:space-between;margin-bottom:5px;}
+.sl-val{color:#fb923c;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;}
+input[type=range]{width:100%;height:4px;background:rgba(255,255,255,0.08);border-radius:2px;outline:none;-webkit-appearance:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,#fb923c,#fbbf24);cursor:pointer;}
+.data-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
+.data-row:last-child{border-bottom:none;}
+.dk{font-size:11px;color:#64748b;}
+.dv{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;}
+.orange{color:#fb923c;} .amber{color:#fbbf24;} .red{color:#f87171;} .green{color:#34d399;} .blue{color:#60a5fa;}
+#eq-bar{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:rgba(7,8,22,0.94);backdrop-filter:blur(16px);border:1px solid rgba(251,146,60,0.25);border-radius:14px;padding:11px 26px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#fb923c;white-space:nowrap;z-index:5;display:flex;gap:24px;}
+.ep{text-align:center;font-size:11px;}
+.el{color:#64748b;font-size:10px;display:block;margin-top:2px;}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="topbar">
+  <h1>âš¡ EnergÃ­a y Potencia en Cuerdas Vibrantes</h1>
+  <span class="badge">AnimaciÃ³n 5 / 7</span>
+  <div class="theme-tray compact">
+  <button class="theme-btn btn-dark" data-theme="dark" type="button" aria-label="Tema dark"></button>
+  <button class="theme-btn btn-light" data-theme="light" type="button" aria-label="Tema light"></button>
+  <button class="theme-btn btn-forest" data-theme="forest" type="button" aria-label="Tema forest"></button>
+  <button class="theme-btn btn-sunset" data-theme="sunset" type="button" aria-label="Tema sunset"></button>
+  <button class="theme-btn btn-ocean" data-theme="ocean" type="button" aria-label="Tema ocean"></button>
+  <button class="theme-btn btn-neon" data-theme="neon" type="button" aria-label="Tema neon"></button>
+  <button class="theme-btn btn-aurora" data-theme="aurora" type="button" aria-label="Tema aurora"></button>
+</div>
+  <button id="btn">â¸ Pausar</button>
+</div>
+<div id="panel-left">
+  <div class="sec">ParÃ¡metros</div>
+  <div class="sl-row">
+    <div class="sl-label">TensiÃ³n F <span class="sl-val" id="lF">100</span> N</div>
+    <input type="range" id="sF" min="10" max="400" value="100">
+  </div>
+  <div class="sl-row">
+    <div class="sl-label">Densidad Î¼ <span class="sl-val" id="lMu">4.0</span> g/m</div>
+    <input type="range" id="sMu" min="1" max="30" value="4" step="0.5">
+  </div>
+  <div class="sl-row">
+    <div class="sl-label">Frecuencia f <span class="sl-val" id="lFq">80</span> Hz</div>
+    <input type="range" id="sFq" min="10" max="500" value="80">
+  </div>
+  <div class="sl-row">
+    <div class="sl-label">Amplitud A <span class="sl-val" id="lAmp">0.02</span> m</div>
+    <input type="range" id="sAmp" min="1" max="50" value="20" step="1">
+  </div>
+</div>
+<div id="panel-right">
+  <div class="sec">EnergÃ­a y Potencia</div>
+  <div class="data-row"><span class="dk">E cinÃ©tica K</span><span class="dv amber" id="dK">â€” mJ</span></div>
+  <div class="data-row"><span class="dk">E potencial U</span><span class="dv orange" id="dU">â€” mJ</span></div>
+  <div class="data-row"><span class="dk">E total E</span><span class="dv red" id="dE">â€” mJ</span></div>
+  <div class="data-row"><span class="dk">Potencia P_avg</span><span class="dv green" id="dP">â€” W</span></div>
+  <div class="data-row"><span class="dk">v_onda</span><span class="dv blue" id="dV">â€” m/s</span></div>
+  <div class="data-row"><span class="dk">Intensidad I</span><span class="dv amber" id="dI">â€” W/m</span></div>
+</div>
+<div id="eq-bar">
+  <div class="ep">E = Â½Î¼Ï‰Â²AÂ²L<span class="el">EnergÃ­a total</span></div>
+  <div class="ep">P = Â½Î¼Ï‰Â²AÂ²v<span class="el">Potencia media</span></div>
+  <div class="ep">I = P/L<span class="el">Intensidad</span></div>
+</div>
+<script src="lab-theme.js"></script>
+<script>
+initializeLabTheme();
+const canvas=document.getElementById('c');
+const ctx=canvas.getContext('2d');
+let W,H;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+resize();window.addEventListener('resize',resize);
+
+let paused=false,t=0,lastT=0;
+let F=100,mu=4e-3,fq=80,Amp=0.02;
+let Lm=1.0;
+
+document.getElementById('sF').oninput=e=>{F=+e.target.value;document.getElementById('lF').textContent=F;};
+document.getElementById('sMu').oninput=e=>{mu=+e.target.value*1e-3;document.getElementById('lMu').textContent=(+e.target.value).toFixed(1);};
+document.getElementById('sFq').oninput=e=>{fq=+e.target.value;document.getElementById('lFq').textContent=fq;};
+document.getElementById('sAmp').oninput=e=>{Amp=+e.target.value/1000;document.getElementById('lAmp').textContent=Amp.toFixed(3);};
+document.getElementById('btn').onclick=function(){paused=!paused;this.textContent=paused?'â–¶ Reanudar':'â¸ Pausar';};
+
+function calc(){
+  const v=Math.sqrt(F/mu);
+  const omega=2*Math.PI*fq;
+  const E=0.5*mu*omega*omega*Amp*Amp*Lm; // J
+  const P=0.5*mu*omega*omega*Amp*Amp*v; // W
+  return{v,omega,E,P,I:P/Lm};
+}
+
+function refreshPanel(Kcurr,Ucurr){
+  const{v,omega,E,P,I}=calc();
+  document.getElementById('dK').textContent=(Kcurr*1000).toFixed(2)+' mJ';
+  document.getElementById('dU').textContent=(Ucurr*1000).toFixed(2)+' mJ';
+  document.getElementById('dE').textContent=(E*1000).toFixed(2)+' mJ';
+  document.getElementById('dP').textContent=P.toFixed(3)+' W';
+  document.getElementById('dV').textContent=v.toFixed(1)+' m/s';
+  document.getElementById('dI').textContent=I.toFixed(3)+' W/m';
+}
+
+const SX=()=>W*0.18,SY=()=>H*0.52,SW=()=>W*0.64;
+// Energy history (oscilloscope)
+const HIST=400;
+let histK=[],histU=[],histE=[];
+
+function loop(ts){
+  const dt=lastT?Math.min((ts-lastT)/1000,0.05):0.016;
+  lastT=ts;
+  if(!paused)t+=dt;
+  const{v,omega,E}=calc();
+  const phase=omega*t;
+  // Instantaneous kinetic/potential
+  const Kinst=E*Math.cos(phase)**2;
+  const Uinst=E*Math.sin(phase)**2;
+  if(!paused){
+    histK.push(Kinst);histU.push(Uinst);histE.push(E);
+    if(histK.length>HIST){histK.shift();histU.shift();histE.shift();}
+  }
+  refreshPanel(Kinst,Uinst);
+  draw(Kinst,Uinst);
+  requestAnimationFrame(loop);
+}
+
+function draw(Kcurr,Ucurr){
+  ctx.clearRect(0,0,W,H);
+  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#07080f');bg.addColorStop(1,'#04050a');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(80,40,20,0.07)';ctx.lineWidth=1;
+  for(let x=0;x<W;x+=70){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=70){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  const sx=SX(),sy=SY(),sw=SW();
+  const{v,omega,E}=calc();
+  const phase=omega*t;
+  const ampPx=Math.min(H*0.17, Amp*3000);
+  const k_wave=2*Math.PI*fq/v;
+
+  // Draw energy distribution heatmap along string
+  for(let px=0;px<=sw;px+=4){
+    const x_n=px/sw;
+    const y_disp=Math.sin(Math.PI*x_n)*Math.cos(phase)*ampPx;
+    const vy=-omega*Amp*Math.sin(Math.PI*x_n)*Math.sin(phase);
+    const el=0.5*mu*omega**2*Amp**2*(Lm/sw)*Math.sin(Math.PI*x_n)**2;
+    const KE=el*Math.cos(phase)**2;
+    const PE=el*Math.sin(phase)**2;
+    const totalE_frac=(KE+PE)/(E/sw*4+1e-10);
+    const r=Math.round(251*Math.min(totalE_frac,1));
+    const g_=Math.round(146*(1-Math.min(totalE_frac,1)));
+    ctx.fillStyle=`rgba(${r},${g_},20,0.5)`;
+    ctx.fillRect(sx+px-2,sy+y_disp-6,4,12);
+  }
+
+  // String wave
+  ctx.beginPath();ctx.moveTo(sx,sy);
+  for(let px=0;px<=sw;px+=1.5){
+    const x_n=px/sw;
+    const y=Math.sin(Math.PI*x_n)*Math.cos(phase)*ampPx;
+    ctx.lineTo(sx+px,sy+y);
+  }
+  // Color by energy: orange/yellow
+  const energyFrac=Math.min(E/0.1,1);
+  const lineG=ctx.createLinearGradient(sx,0,sx+sw,0);
+  lineG.addColorStop(0,'rgba(251,146,60,0.5)');
+  lineG.addColorStop(0.5,`rgba(251,${Math.round(146+energyFrac*60)},${Math.round(60-energyFrac*40)},0.95)`);
+  lineG.addColorStop(1,'rgba(251,146,60,0.5)');
+  ctx.strokeStyle=lineG;ctx.lineWidth=3+energyFrac*2;ctx.lineCap='round';ctx.stroke();
+
+  // Fill under curve
+  ctx.beginPath();ctx.moveTo(sx,sy);
+  for(let px=0;px<=sw;px+=2){const y=Math.sin(Math.PI*(px/sw))*Math.cos(phase)*ampPx;ctx.lineTo(sx+px,sy+y);}
+  ctx.lineTo(sx+sw,sy);ctx.lineTo(sx,sy);ctx.closePath();
+  ctx.fillStyle='rgba(251,146,60,0.10)';ctx.fill();
+
+  // Velocity vectors on antinodes
+  for(let i=1;i<=3;i++){
+    const px=sw*i/4;const x_n=px/sw;
+    const y_str=sy+Math.sin(Math.PI*x_n)*Math.cos(phase)*ampPx;
+    const vel=-omega*Amp*Math.sin(Math.PI*x_n)*Math.sin(phase);
+    const velPx=vel*ampPx*0.8;
+    ctx.strokeStyle='rgba(52,211,153,0.8)';ctx.fillStyle='rgba(52,211,153,0.8)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(sx+px,y_str);ctx.lineTo(sx+px,y_str+velPx);ctx.stroke();
+    if(Math.abs(velPx)>4){
+      const dir=velPx>0?1:-1;
+      ctx.beginPath();ctx.moveTo(sx+px,y_str+velPx);ctx.lineTo(sx+px-5,y_str+velPx-dir*8);ctx.lineTo(sx+px+5,y_str+velPx-dir*8);ctx.closePath();ctx.fill();
+    }
+  }
+
+  // Endpoints
+  drawEP(sx,sy);drawEP(sx+sw,sy);
+
+  // Energy bar chart
+  drawEnergyBars(sx+sw+26, H*0.35, Kcurr, Ucurr, E);
+
+  // Oscilloscope of K and U
+  drawEnergyPlot(sx,sy+H*0.28,sw);
+
+  // Top
+  ctx.font='bold 22px JetBrains Mono';ctx.textAlign='center';
+  ctx.fillStyle='rgba(251,191,36,0.95)';
+  ctx.fillText(`E = ${(E*1000).toFixed(2)} mJ  |  P = ${calc().P.toFixed(3)} W`,W/2,H*0.14);
+  ctx.font='13px Inter';ctx.fillStyle='rgba(148,163,184,0.7)';
+  ctx.fillText(`A = ${(Amp*100).toFixed(1)} cm  |  f = ${fq} Hz  |  v = ${calc().v.toFixed(0)} m/s`,W/2,H*0.14+28);
+}
+
+function drawEnergyBars(x,y,K,U,E){
+  const bw=80,bh=H*0.25;
+  ctx.fillStyle='rgba(7,8,22,0.85)';ctx.strokeStyle='rgba(251,146,60,0.12)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.roundRect(x,y-10,bw+16,bh+40,10);ctx.fill();ctx.stroke();
+  const barW=22;const gap=14;
+  const Kpx=(K/E)*bh;const Upx=(U/E)*bh;
+  // K bar
+  const ky=y+bh-Kpx;
+  const Kg=ctx.createLinearGradient(0,ky,0,y+bh);
+  Kg.addColorStop(0,'rgba(251,191,36,0.9)');Kg.addColorStop(1,'rgba(180,120,0,0.6)');
+  ctx.fillStyle=Kg;ctx.beginPath();ctx.roundRect(x+8,ky,barW,Kpx,4);ctx.fill();
+  // U bar
+  const uy=y+bh-Upx;
+  const Ug=ctx.createLinearGradient(0,uy,0,y+bh);
+  Ug.addColorStop(0,'rgba(251,146,60,0.9)');Ug.addColorStop(1,'rgba(180,60,0,0.6)');
+  ctx.fillStyle=Ug;ctx.beginPath();ctx.roundRect(x+8+barW+gap,uy,barW,Upx,4);ctx.fill();
+  // Labels
+  ctx.fillStyle='rgba(251,191,36,0.8)';ctx.font='10px JetBrains Mono';ctx.textAlign='center';
+  ctx.fillText('K',x+8+barW/2,y+bh+14);
+  ctx.fillStyle='rgba(251,146,60,0.8)';
+  ctx.fillText('U',x+8+barW+gap+barW/2,y+bh+14);
+  ctx.fillStyle='rgba(148,163,184,0.5)';ctx.font='9px Inter';
+  ctx.fillText('EnergÃ­a',x+bw/2+8,y-4);
+}
+
+function drawEnergyPlot(sx,sy,sw){
+  const ph=H*0.11,pw=sw;
+  ctx.fillStyle='rgba(7,8,22,0.85)';ctx.strokeStyle='rgba(251,146,60,0.12)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.roundRect(sx-8,sy-8,pw+16,ph+16,8);ctx.fill();ctx.stroke();
+  // Zero line
+  ctx.strokeStyle='rgba(100,116,139,0.2)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(sx,sy+ph/2);ctx.lineTo(sx+pw,sy+ph/2);ctx.stroke();
+  if(histK.length>2){
+    const maxE=calc().E||1;
+    // K line
+    ctx.beginPath();
+    histK.forEach((v,i)=>{const x=sx+i/HIST*pw;const y=sy+ph-v/maxE*ph*0.85;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+    ctx.strokeStyle='rgba(251,191,36,0.8)';ctx.lineWidth=1.5;ctx.stroke();
+    // U line
+    ctx.beginPath();
+    histU.forEach((v,i)=>{const x=sx+i/HIST*pw;const y=sy+ph-v/maxE*ph*0.85;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+    ctx.strokeStyle='rgba(251,146,60,0.8)';ctx.lineWidth=1.5;ctx.stroke();
+    // Total
+    ctx.beginPath();
+    histE.forEach((v,i)=>{const x=sx+i/HIST*pw;const y=sy+ph-v/maxE*ph*0.85;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+    ctx.strokeStyle='rgba(248,113,113,0.6)';ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.stroke();ctx.setLineDash([]);
+  }
+  ctx.fillStyle='rgba(251,191,36,0.7)';ctx.font='9px Inter';ctx.textAlign='left';ctx.fillText('K(t)',sx+2,sy+12);
+  ctx.fillStyle='rgba(251,146,60,0.7)';ctx.fillText('U(t)',sx+28,sy+12);
+  ctx.fillStyle='rgba(248,113,113,0.5)';ctx.fillText('E=K+U',sx+54,sy+12);
+}
+
+function drawEP(x,y){
+  ctx.fillStyle='rgba(30,15,5,0.95)';ctx.fillRect(x-7,y-35,14,70);
+  ctx.strokeStyle='rgba(251,146,60,0.4)';ctx.lineWidth=2;ctx.strokeRect(x-7,y-35,14,70);
+  ctx.strokeStyle='rgba(251,146,60,0.5)';ctx.lineWidth=1.5;
+  for(let i=-28;i<=28;i+=7){ctx.beginPath();ctx.moveTo(x-7,y+i);ctx.lineTo(x+7,y+i+5);ctx.stroke();}
+}
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
+
+

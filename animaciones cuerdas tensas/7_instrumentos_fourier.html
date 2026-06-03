@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Cuerdas Tensas — Instrumentos Musicales y Series de Fourier</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#07080f;color:#e2e8f0;font-family:'Inter',sans-serif;overflow:hidden;height:100vh;}
+canvas{position:absolute;top:0;left:0;}
+#topbar{position:absolute;top:0;left:0;right:0;background:linear-gradient(90deg,rgba(7,8,20,0.97),rgba(20,5,35,0.97));backdrop-filter:blur(14px);border-bottom:1px solid rgba(232,121,249,0.25);padding:11px 24px;display:flex;align-items:center;gap:14px;z-index:10;}
+#topbar h1{font-size:17px;font-weight:700;background:linear-gradient(120deg,#e879f9,#a78bfa,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap;}
+.badge{background:rgba(232,121,249,0.12);border:1px solid rgba(232,121,249,0.3);border-radius:20px;padding:3px 12px;font-size:11px;color:#e879f9;}
+#btn{background:linear-gradient(135deg,#9333ea,#2563eb);border:none;border-radius:8px;padding:6px 18px;color:#fff;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;margin-left:auto;}
+#panel-left{position:absolute;left:16px;top:62px;background:rgba(7,8,22,0.94);backdrop-filter:blur(16px);border:1px solid rgba(232,121,249,0.2);border-radius:16px;padding:18px;width:244px;z-index:5;overflow-y:auto;max-height:calc(100vh - 120px);}
+#panel-right{position:absolute;right:16px;top:62px;background:rgba(7,8,22,0.94);backdrop-filter:blur(16px);border:1px solid rgba(232,121,249,0.2);border-radius:16px;padding:18px;width:218px;z-index:5;}
+.sec{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#9333ea;margin-bottom:12px;font-weight:600;}
+.sl-row{margin-bottom:12px;}
+.sl-label{font-size:11px;color:#94a3b8;display:flex;justify-content:space-between;margin-bottom:4px;}
+.sl-val{color:#e879f9;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;}
+input[type=range]{width:100%;height:4px;background:rgba(255,255,255,0.08);border-radius:2px;outline:none;-webkit-appearance:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:linear-gradient(135deg,#e879f9,#a78bfa);cursor:pointer;}
+.data-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
+.data-row:last-child{border-bottom:none;}
+.dk{font-size:11px;color:#64748b;}
+.dv{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;}
+.fuchsia{color:#e879f9;} .purple{color:#a78bfa;} .blue{color:#60a5fa;} .green{color:#34d399;} .amber{color:#fbbf24;}
+.instr-btns{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px;}
+.instr-btn{border:1px solid rgba(232,121,249,0.3);border-radius:6px;padding:5px 8px;font-size:11px;color:#94a3b8;cursor:pointer;background:rgba(20,10,35,0.5);transition:all 0.2s;font-family:Inter,sans-serif;}
+.instr-btn.active{background:rgba(232,121,249,0.15);border-color:rgba(232,121,249,0.6);color:#e879f9;}
+#eq-bar{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:rgba(7,8,22,0.94);backdrop-filter:blur(16px);border:1px solid rgba(232,121,249,0.25);border-radius:14px;padding:11px 26px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#e879f9;white-space:nowrap;z-index:5;}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="topbar">
+  <h1>🎻 Instrumentos Musicales — Timbre y Series de Fourier</h1>
+  <span class="badge">Animación 7 / 7</span>
+  <button id="btn">⏸ Pausar</button>
+</div>
+<div id="panel-left">
+  <div class="sec">Instrumento</div>
+  <div class="instr-btns" id="instrBtns">
+    <button class="instr-btn active" data-i="0">🎸 Guitarra</button>
+    <button class="instr-btn" data-i="1">🎻 Violín</button>
+    <button class="instr-btn" data-i="2">🎹 Piano</button>
+    <button class="instr-btn" data-i="3">🎺 Cuadrada</button>
+    <button class="instr-btn" data-i="4">🔷 Sierra</button>
+    <button class="instr-btn" data-i="5">⚙️ Custom</button>
+  </div>
+  <div class="sec">Armónicos (amplitud)</div>
+  <div id="harmonicSliders"></div>
+  <div class="sec" style="margin-top:8px;">Parámetros Base</div>
+  <div class="sl-row">
+    <div class="sl-label">f fundamental <span class="sl-val" id="lF0">220</span> Hz</div>
+    <input type="range" id="sF0" min="55" max="880" value="220" step="1">
+  </div>
+  <div class="sl-row">
+    <div class="sl-label">Num. armónicos <span class="sl-val" id="lNh">6</span></div>
+    <input type="range" id="sNh" min="1" max="12" value="6" step="1">
+  </div>
+</div>
+<div id="panel-right">
+  <div class="sec">Espectro de Fourier</div>
+  <div class="data-row"><span class="dk">f₁ fundamental</span><span class="dv fuchsia" id="dF0">220 Hz</span></div>
+  <div class="data-row"><span class="dk">Armónicos activos</span><span class="dv purple" id="dNh">6</span></div>
+  <div class="data-row"><span class="dk">Nota musical</span><span class="dv amber" id="dNote">A3</span></div>
+  <div class="data-row"><span class="dk">THD</span><span class="dv blue" id="dTHD">—%</span></div>
+  <div class="data-row"><span class="dk">Timbre</span><span class="dv green" id="dTimbre">—</span></div>
+</div>
+<div id="eq-bar">y(t) = Σ Aₙ·sin(n·2πf₁t) &nbsp;|&nbsp; Síntesis de Fourier &nbsp;|&nbsp; THD = √(ΣAₙ²)/A₁</div>
+<script>
+const canvas=document.getElementById('c');
+const ctx=canvas.getContext('2d');
+let W,H;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+resize();window.addEventListener('resize',resize);
+
+let paused=false,t=0,lastT=0;
+let f0=220,Nh=6;
+
+// Harmonic amplitudes
+let amps=[1.0,0.5,0.33,0.15,0.08,0.05,0.03,0.02,0.01,0.005,0.003,0.001];
+
+// Instrument presets
+const PRESETS=[
+  {name:'Guitarra',  amps:[1.0,0.6,0.35,0.18,0.10,0.06,0.03,0.02,0.01,0.005,0.002,0.001]},
+  {name:'Violín',   amps:[1.0,0.8,0.6,0.45,0.3,0.2,0.15,0.1,0.07,0.04,0.02,0.01]},
+  {name:'Piano',    amps:[1.0,0.4,0.2,0.1,0.07,0.05,0.04,0.03,0.02,0.01,0.006,0.003]},
+  {name:'Cuadrada', amps:[1.0,0,0.33,0,0.2,0,0.14,0,0.11,0,0.09,0]},
+  {name:'Sierra',   amps:[1.0,0.5,0.33,0.25,0.2,0.16,0.14,0.12,0.11,0.1,0.09,0.08]},
+  {name:'Custom',   amps:[1.0,0.5,0.33,0.15,0.08,0.05,0.03,0.02,0.01,0.005,0.003,0.001]},
+];
+
+let currentInstr=0;
+
+// Build harmonic sliders
+const harmSliders=document.getElementById('harmonicSliders');
+const sliderEls=[];
+for(let i=0;i<12;i++){
+  const div=document.createElement('div');div.className='sl-row';
+  const lbl=document.createElement('div');lbl.className='sl-label';
+  lbl.innerHTML=`A${i+1} (${i===0?'f₁':`${i+1}f₁`}) <span class="sl-val" id="lA${i}">${amps[i].toFixed(2)}</span>`;
+  const sl=document.createElement('input');sl.type='range';sl.min=0;sl.max=100;sl.value=Math.round(amps[i]*100);
+  sl.style.accentColor='#e879f9';
+  sl.oninput=(e=>{
+    const idx=i;
+    return function(){
+      amps[idx]=+this.value/100;
+      document.getElementById(`lA${idx}`).textContent=amps[idx].toFixed(2);
+      PRESETS[5].amps[idx]=amps[idx];
+    };
+  })();
+  div.appendChild(lbl);div.appendChild(sl);
+  harmSliders.appendChild(div);
+  sliderEls.push(sl);
+}
+
+// Instrument buttons
+document.querySelectorAll('.instr-btn').forEach(b=>{
+  b.onclick=function(){
+    currentInstr=+this.dataset.i;
+    document.querySelectorAll('.instr-btn').forEach(x=>x.classList.remove('active'));
+    this.classList.add('active');
+    amps=[...PRESETS[currentInstr].amps];
+    sliderEls.forEach((sl,i)=>{sl.value=Math.round(amps[i]*100);document.getElementById(`lA${i}`).textContent=amps[i].toFixed(2);});
+  };
+});
+
+document.getElementById('sF0').oninput=e=>{f0=+e.target.value;document.getElementById('lF0').textContent=f0;};
+document.getElementById('sNh').oninput=e=>{Nh=+e.target.value;document.getElementById('lNh').textContent=Nh;};
+document.getElementById('btn').onclick=function(){paused=!paused;this.textContent=paused?'▶ Reanudar':'⏸ Pausar';};
+
+function noteFromFreq(f){
+  const notes=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+  const n=Math.round(12*Math.log2(f/440))+69;
+  const oct=Math.floor(n/12)-1;
+  return notes[((n%12)+12)%12]+oct;
+}
+
+function calcTHD(){
+  const a1=amps[0]||1;
+  let sum=0;for(let i=1;i<Nh;i++)sum+=amps[i]*amps[i];
+  return Math.sqrt(sum)/a1*100;
+}
+
+const HCOLORS=['#e879f9','#a78bfa','#60a5fa','#34d399','#fbbf24','#fb923c','#f87171','#22d3ee','#818cf8','#84cc16','#f472b6','#94a3b8'];
+
+const SX=()=>W*0.19,SY=()=>H*0.48,SW=()=>W*0.62;
+
+// Waveform history
+const HIST=500;let waveHist=[];
+
+function synthY(tt){
+  let y=0;
+  for(let n2=0;n2<Nh;n2++)y+=amps[n2]*Math.sin((n2+1)*2*Math.PI*f0*tt);
+  return y;
+}
+
+function loop(ts){
+  const dt=lastT?Math.min((ts-lastT)/1000,0.05):0.016;
+  lastT=ts;
+  if(!paused){
+    t+=dt;
+    waveHist.push(synthY(t));
+    if(waveHist.length>HIST)waveHist.shift();
+  }
+  refreshPanel();draw();
+  requestAnimationFrame(loop);
+}
+
+function refreshPanel(){
+  document.getElementById('dF0').textContent=f0+' Hz';
+  document.getElementById('dNh').textContent=Nh;
+  document.getElementById('dNote').textContent=noteFromFreq(f0);
+  document.getElementById('dTHD').textContent=calcTHD().toFixed(1)+'%';
+  document.getElementById('dTimbre').textContent=PRESETS[currentInstr].name;
+}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#07080f');bg.addColorStop(1,'#04050a');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(70,20,80,0.07)';ctx.lineWidth=1;
+  for(let x=0;x<W;x+=70){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=70){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  const sx=SX(),sy=SY(),sw=SW();
+  const maxAmp=H*0.14;
+
+  // Draw individual harmonics (faded)
+  for(let n2=0;n2<Nh;n2++){
+    if(amps[n2]<0.01)continue;
+    ctx.beginPath();ctx.moveTo(sx,sy);
+    for(let px=0;px<=sw;px+=2){
+      const x_n=px/sw;
+      const y=amps[n2]*Math.sin((n2+1)*Math.PI*x_n*4+(n2+1)*2*Math.PI*f0*t)*maxAmp;
+      ctx.lineTo(sx+px,sy+y);
+    }
+    ctx.strokeStyle=HCOLORS[n2]+'80';ctx.lineWidth=1;ctx.stroke();
+  }
+
+  // Draw composite superposition on string
+  ctx.beginPath();ctx.moveTo(sx,sy);
+  for(let px=0;px<=sw;px+=1.5){
+    const x_n=px/sw;
+    let y=0;
+    for(let n2=0;n2<Nh;n2++){
+      y+=amps[n2]*Math.sin((n2+1)*Math.PI*x_n*4+(n2+1)*2*Math.PI*f0*t);
+    }
+    y*=maxAmp;
+    ctx.lineTo(sx+px,sy+y);
+  }
+  const lineG=ctx.createLinearGradient(sx,0,sx+sw,0);
+  lineG.addColorStop(0,'#e879f9');lineG.addColorStop(0.5,'#a78bfa');lineG.addColorStop(1,'#60a5fa');
+  ctx.strokeStyle=lineG;ctx.lineWidth=3;ctx.lineCap='round';ctx.stroke();
+
+  // Fill
+  ctx.beginPath();ctx.moveTo(sx,sy);
+  for(let px=0;px<=sw;px+=2){
+    const x_n=px/sw;
+    let y=0;
+    for(let n2=0;n2<Nh;n2++)y+=amps[n2]*Math.sin((n2+1)*Math.PI*x_n*4+(n2+1)*2*Math.PI*f0*t);
+    ctx.lineTo(sx+px,sy+y*maxAmp);
+  }
+  ctx.lineTo(sx+sw,sy);ctx.lineTo(sx,sy);ctx.closePath();
+  ctx.fillStyle='rgba(232,121,249,0.08)';ctx.fill();
+
+  // Endpoints
+  drawEPF(sx,sy);drawEPF(sx+sw,sy);
+
+  // Fourier spectrum
+  drawSpectrum(sx, sy+H*0.22, sw);
+
+  // Waveform oscilloscope (time domain)
+  drawOscilloscope(sx, sy-H*0.35, sw);
+
+  // Top
+  ctx.font='bold 22px JetBrains Mono';ctx.textAlign='center';
+  ctx.fillStyle='rgba(232,121,249,0.95)';
+  ctx.fillText(`${PRESETS[currentInstr].name} — ${noteFromFreq(f0)} (${f0} Hz)`,W/2,H*0.13);
+  ctx.font='13px Inter';ctx.fillStyle='rgba(148,163,184,0.7)';
+  ctx.fillText(`${Nh} armónicos  |  THD = ${calcTHD().toFixed(1)}%  |  Timbre determinado por amplitudes`,W/2,H*0.13+28);
+}
+
+function drawSpectrum(bx,by,bw){
+  const bh=H*0.11;
+  ctx.fillStyle='rgba(7,8,22,0.88)';ctx.strokeStyle='rgba(232,121,249,0.12)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.roundRect(bx-8,by-8,bw+16,bh+24,8);ctx.fill();ctx.stroke();
+  // Baseline
+  ctx.strokeStyle='rgba(100,116,139,0.25)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(bx,by+bh);ctx.lineTo(bx+bw,by+bh);ctx.stroke();
+  // Bars
+  const barW=Math.min(bw/(Nh*2.5),28);
+  const totalW=Nh*barW*2.5;
+  const startX=bx+(bw-totalW)/2;
+  for(let n2=0;n2<Nh;n2++){
+    const bx2=startX+n2*barW*2.5;
+    const barH=amps[n2]*bh*0.9;
+    const col=HCOLORS[n2];
+    // Animate: vibrate with frequency
+    const pulse=1+0.1*Math.sin((n2+1)*2*Math.PI*f0*t);
+    const abh=barH*pulse;
+    const bg2=ctx.createLinearGradient(0,by+bh-abh,0,by+bh);
+    bg2.addColorStop(0,col);bg2.addColorStop(1,col+'44');
+    ctx.fillStyle=bg2;ctx.beginPath();ctx.roundRect(bx2,by+bh-abh,barW,abh,3);ctx.fill();
+    // Label
+    ctx.fillStyle=col;ctx.font='9px JetBrains Mono';ctx.textAlign='center';
+    ctx.fillText(`${n2+1}f`,bx2+barW/2,by+bh+14);
+    ctx.fillText(`${(f0*(n2+1))}`,bx2+barW/2,by+bh+24);
+  }
+  ctx.fillStyle='rgba(148,163,184,0.5)';ctx.font='10px Inter';ctx.textAlign='left';ctx.fillText('Espectro de Fourier (Hz)',bx,by-12);
+}
+
+function drawOscilloscope(bx,by,bw){
+  const bh=H*0.1;
+  ctx.fillStyle='rgba(7,8,22,0.88)';ctx.strokeStyle='rgba(232,121,249,0.12)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.roundRect(bx-8,by-8,bw+16,bh+16,8);ctx.fill();ctx.stroke();
+  ctx.strokeStyle='rgba(100,116,139,0.15)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(bx,by+bh/2);ctx.lineTo(bx+bw,by+bh/2);ctx.stroke();
+  if(waveHist.length>2){
+    const maxV=Math.max(...waveHist.map(Math.abs))||1;
+    ctx.beginPath();
+    waveHist.forEach((v,i)=>{
+      const xx=bx+i/HIST*bw;const yy=by+bh/2-v/maxV*bh*0.42;
+      i===0?ctx.moveTo(xx,yy):ctx.lineTo(xx,yy);
+    });
+    const og=ctx.createLinearGradient(bx,0,bx+bw,0);
+    og.addColorStop(0,'#e879f9');og.addColorStop(0.5,'#a78bfa');og.addColorStop(1,'#60a5fa');
+    ctx.strokeStyle=og;ctx.lineWidth=1.8;ctx.stroke();
+  }
+  ctx.fillStyle='rgba(232,121,249,0.6)';ctx.font='10px Inter';ctx.textAlign='left';ctx.fillText('Forma de onda compuesta y(t)',bx,by-12);
+}
+
+function drawEPF(x,y){
+  ctx.fillStyle='rgba(25,10,40,0.95)';ctx.fillRect(x-7,y-38,14,76);
+  ctx.strokeStyle='rgba(232,121,249,0.4)';ctx.lineWidth=2;ctx.strokeRect(x-7,y-38,14,76);
+  ctx.strokeStyle='rgba(232,121,249,0.5)';ctx.lineWidth=1.5;
+  for(let i=-30;i<=30;i+=7){ctx.beginPath();ctx.moveTo(x-7,y+i);ctx.lineTo(x+7,y+i+5);ctx.stroke();}
+}
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

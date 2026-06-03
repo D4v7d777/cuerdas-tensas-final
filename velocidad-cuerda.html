@@ -1,0 +1,288 @@
+﻿<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="lab-animation-theme.css">
+<title>Cuerdas Tensas â€” Velocidad en la Cuerda</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#07080f;color:#e2e8f0;font-family:'Inter',sans-serif;overflow:hidden;height:100vh;}
+canvas{position:absolute;top:0;left:0;}
+#topbar{position:absolute;top:0;left:0;right:0;background:linear-gradient(90deg,rgba(7,8,20,0.97),rgba(15,10,35,0.97));backdrop-filter:blur(14px);border-bottom:1px solid rgba(139,92,246,0.25);padding:11px 24px;display:flex;align-items:center;gap:14px;z-index:10;}
+#topbar h1{font-size:17px;font-weight:700;background:linear-gradient(120deg,#a78bfa,#60a5fa,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap;}
+.badge{background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.3);border-radius:20px;padding:3px 12px;font-size:11px;color:#a78bfa;white-space:nowrap;}
+#btn{background:linear-gradient(135deg,#7c3aed,#2563eb);border:none;border-radius:8px;padding:6px 18px;color:#fff;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;margin-left:auto;}
+#panel-left{position:absolute;left:16px;top:62px;background:rgba(7,8,22,0.94);backdrop-filter:blur(16px);border:1px solid rgba(139,92,246,0.2);border-radius:16px;padding:20px;width:236px;z-index:5;}
+#panel-right{position:absolute;right:16px;top:62px;background:rgba(7,8,22,0.94);backdrop-filter:blur(16px);border:1px solid rgba(139,92,246,0.2);border-radius:16px;padding:20px;width:218px;z-index:5;}
+.sec{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#7c6fcd;margin-bottom:15px;font-weight:600;}
+.sl-row{margin-bottom:15px;}
+.sl-label{font-size:11px;color:#94a3b8;display:flex;justify-content:space-between;margin-bottom:5px;}
+.sl-val{color:#a78bfa;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;}
+input[type=range]{width:100%;height:4px;background:rgba(255,255,255,0.08);border-radius:2px;outline:none;-webkit-appearance:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,#a78bfa,#60a5fa);cursor:pointer;box-shadow:0 0 8px rgba(167,139,250,0.5);}
+.data-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
+.data-row:last-child{border-bottom:none;}
+.dk{font-size:11px;color:#64748b;}
+.dv{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;}
+.purple{color:#a78bfa;} .blue{color:#60a5fa;} .green{color:#34d399;} .amber{color:#fbbf24;}
+#eq-bar{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:rgba(7,8,22,0.94);backdrop-filter:blur(16px);border:1px solid rgba(139,92,246,0.25);border-radius:14px;padding:11px 26px;font-family:'JetBrains Mono',monospace;font-size:13px;color:#a78bfa;white-space:nowrap;z-index:5;display:flex;gap:28px;}
+.eq-part{text-align:center;font-size:12px;}
+.eq-label{color:#64748b;font-size:10px;display:block;margin-top:2px;}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="topbar">
+  <h1>ðŸŽ¸ Cuerdas Tensas â€” Velocidad de PropagaciÃ³n</h1>
+  <span class="badge">AnimaciÃ³n 1 / 7</span>
+  <div class="theme-tray compact">
+  <button class="theme-btn btn-dark" data-theme="dark" type="button" aria-label="Tema dark"></button>
+  <button class="theme-btn btn-light" data-theme="light" type="button" aria-label="Tema light"></button>
+  <button class="theme-btn btn-forest" data-theme="forest" type="button" aria-label="Tema forest"></button>
+  <button class="theme-btn btn-sunset" data-theme="sunset" type="button" aria-label="Tema sunset"></button>
+  <button class="theme-btn btn-ocean" data-theme="ocean" type="button" aria-label="Tema ocean"></button>
+  <button class="theme-btn btn-neon" data-theme="neon" type="button" aria-label="Tema neon"></button>
+  <button class="theme-btn btn-aurora" data-theme="aurora" type="button" aria-label="Tema aurora"></button>
+</div>
+  <button id="btn">â¸ Pausar</button>
+</div>
+<div id="panel-left">
+  <div class="sec">ParÃ¡metros de la Cuerda</div>
+  <div class="sl-row">
+    <div class="sl-label">TensiÃ³n F <span class="sl-val" id="lF">90</span> N</div>
+    <input type="range" id="sF" min="10" max="300" value="90">
+  </div>
+  <div class="sl-row">
+    <div class="sl-label">Densidad lineal Î¼ <span class="sl-val" id="lMu">8.0</span> g/m</div>
+    <input type="range" id="sMu" min="1" max="30" value="8" step="0.5">
+  </div>
+  <div class="sl-row">
+    <div class="sl-label">Longitud L <span class="sl-val" id="lL">0.80</span> m</div>
+    <input type="range" id="sL" min="20" max="200" value="80" step="5">
+  </div>
+  <div class="sl-row">
+    <div class="sl-label">Frecuencia exc. f <span class="sl-val" id="lFex">8.0</span> Hz</div>
+    <input type="range" id="sFex" min="1" max="60" value="8" step="0.5">
+  </div>
+</div>
+<div id="panel-right">
+  <div class="sec">Magnitudes Calculadas</div>
+  <div class="data-row"><span class="dk">Rapidez v</span><span class="dv purple" id="dV">106.1 m/s</span></div>
+  <div class="data-row"><span class="dk">Fundamental fâ‚</span><span class="dv blue" id="dF1">66.3 Hz</span></div>
+  <div class="data-row"><span class="dk">Î» (excitaciÃ³n)</span><span class="dv green" id="dLam">13.3 m</span></div>
+  <div class="data-row"><span class="dk">f / fâ‚</span><span class="dv amber" id="dRatio">0.12</span></div>
+  <div class="data-row"><span class="dk">Modo aprox.</span><span class="dv purple" id="dMode">â€”</span></div>
+</div>
+<div id="eq-bar">
+  <div class="eq-part">v = âˆš(F/Î¼)<span class="eq-label">Rapidez</span></div>
+  <div class="eq-part">fâ‚ = v / 2L<span class="eq-label">Fundamental</span></div>
+  <div class="eq-part">Î» = v / f<span class="eq-label">Longitud onda</span></div>
+</div>
+<script src="lab-theme.js"></script>
+<script>
+initializeLabTheme();
+const canvas=document.getElementById('c');
+const ctx=canvas.getContext('2d');
+let W,H;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+resize();window.addEventListener('resize',resize);
+
+let paused=false,t=0,lastT=0;
+let F=90,mu=8e-3,Lm=0.80,fex=8;
+
+document.getElementById('sF').oninput=e=>{F=+e.target.value;document.getElementById('lF').textContent=F;refresh();};
+document.getElementById('sMu').oninput=e=>{mu=+e.target.value*1e-3;document.getElementById('lMu').textContent=(+e.target.value).toFixed(1);refresh();};
+document.getElementById('sL').oninput=e=>{Lm=+e.target.value/100;document.getElementById('lL').textContent=Lm.toFixed(2);refresh();};
+document.getElementById('sFex').oninput=e=>{fex=+e.target.value;document.getElementById('lFex').textContent=(+e.target.value).toFixed(1);refresh();};
+document.getElementById('btn').onclick=function(){paused=!paused;this.textContent=paused?'â–¶ Reanudar':'â¸ Pausar';};
+
+function calc(){
+  const v=Math.sqrt(F/mu);
+  const f1=v/(2*Lm);
+  const lam=v/fex;
+  const ratio=fex/f1;
+  const mode=Math.round(ratio);
+  return{v,f1,lam,ratio,mode};
+}
+
+function refresh(){
+  const{v,f1,lam,ratio,mode}=calc();
+  document.getElementById('dV').textContent=v.toFixed(1)+' m/s';
+  document.getElementById('dF1').textContent=f1.toFixed(1)+' Hz';
+  document.getElementById('dLam').textContent=lam.toFixed(2)+' m';
+  document.getElementById('dRatio').textContent=ratio.toFixed(3);
+  document.getElementById('dMode').textContent=mode>0?'n â‰ˆ '+mode:'< fâ‚';
+}
+refresh();
+
+// String geometry
+const SX=()=>W*0.22, SY=()=>H*0.5, SW=()=>W*0.56;
+
+// Traveling wave packet (visualization of speed)
+let wavePackets=[]; // {x, phase}
+let packetTimer=0;
+
+function loop(ts){
+  const dt=lastT?Math.min((ts-lastT)/1000,0.05):0.016;
+  lastT=ts;
+  if(!paused){
+    t+=dt;
+    // Emit packets
+    packetTimer+=dt;
+    if(packetTimer>1/(fex||1)){
+      packetTimer=0;
+      wavePackets.push({x:0,phase:0});
+    }
+    const{v}=calc();
+    const pxPerM=SW()/Lm;
+    wavePackets.forEach(p=>p.x+=v*pxPerM*dt*0.3);
+    wavePackets=wavePackets.filter(p=>p.x<SW()+100);
+  }
+  draw();
+  requestAnimationFrame(loop);
+}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  // BG gradient
+  const bg=ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,'#07080f');bg.addColorStop(1,'#04050a');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+
+  // Subtle grid
+  ctx.strokeStyle='rgba(80,60,160,0.06)';ctx.lineWidth=1;
+  for(let x=0;x<W;x+=70){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=70){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  const sx=SX(),sy=SY(),sw=SW();
+  const{v,f1,lam,ratio}=calc();
+  const pxPerM=sw/Lm;
+
+  // Draw string shadow
+  ctx.strokeStyle='rgba(139,92,246,0.15)';ctx.lineWidth=12;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+sw,sy);ctx.stroke();
+
+  // Draw vibrating string â€” superposition of traveling waves
+  const omega=2*Math.PI*fex;
+  const k=2*Math.PI/(lam*pxPerM);
+  // Amplitude modulated by string physics
+  const maxAmp=Math.min(H*0.18, 80 + 40*(v/200));
+
+  // Draw filled wave shape
+  ctx.beginPath();
+  ctx.moveTo(sx,sy);
+  for(let px=0;px<=sw;px+=1){
+    const x_norm=px/sw;
+    // Standing-ish wave: superimpose traveling waves
+    const y1=Math.sin(k*px - omega*t)*Math.sin(Math.PI*x_norm);
+    const y2=0.3*Math.sin(2*k*px-omega*t)*Math.sin(2*Math.PI*x_norm);
+    const amp=maxAmp*(0.7+0.3*Math.min(v/150,1));
+    ctx.lineTo(sx+px, sy + (y1+y2)*amp*0.5);
+  }
+  // Close the path under the string
+  ctx.lineTo(sx+sw,sy);ctx.lineTo(sx,sy);ctx.closePath();
+  const wg=ctx.createLinearGradient(sx,sy-maxAmp,sx,sy+maxAmp);
+  wg.addColorStop(0,'rgba(167,139,250,0.25)');wg.addColorStop(0.5,'rgba(96,165,250,0.1)');wg.addColorStop(1,'rgba(167,139,250,0.25)');
+  ctx.fillStyle=wg;ctx.fill();
+
+  // Draw string line on top
+  ctx.beginPath();ctx.moveTo(sx,sy);
+  for(let px=0;px<=sw;px+=1.5){
+    const x_norm=px/sw;
+    const y1=Math.sin(k*px-omega*t)*Math.sin(Math.PI*x_norm);
+    const y2=0.3*Math.sin(2*k*px-omega*t)*Math.sin(2*Math.PI*x_norm);
+    const amp=maxAmp*(0.7+0.3*Math.min(v/150,1));
+    ctx.lineTo(sx+px, sy+(y1+y2)*amp*0.5);
+  }
+  // Color based on speed (purple=slow, cyan=fast)
+  const speedFrac=Math.min(v/300,1);
+  const r=Math.round(167*(1-speedFrac)+96*speedFrac);
+  const g=Math.round(139*(1-speedFrac)+165*speedFrac);
+  const b=Math.round(250);
+  ctx.strokeStyle=`rgb(${r},${g},${b})`;ctx.lineWidth=3;ctx.lineCap='round';ctx.stroke();
+
+  // Draw traveling wave packets (speed visualization)
+  wavePackets.forEach(p=>{
+    const px2=sx+p.x;
+    if(px2<sx||px2>sx+sw)return;
+    const pg=ctx.createRadialGradient(px2,sy,0,px2,sy,24);
+    pg.addColorStop(0,'rgba(167,139,250,0.5)');pg.addColorStop(1,'transparent');
+    ctx.fillStyle=pg;ctx.beginPath();ctx.arc(px2,sy,24,0,Math.PI*2);ctx.fill();
+  });
+
+  // Fixed endpoints
+  drawEndpoint(sx,sy,'fixed');drawEndpoint(sx+sw,sy,'fixed');
+
+  // Speed arrow
+  drawSpeedArrow(sx,sy,sw,v);
+
+  // Labels
+  drawLabels(sx,sy,sw,v,f1,lam);
+
+  // Top info
+  ctx.font='bold 22px JetBrains Mono';ctx.textAlign='center';
+  ctx.fillStyle='rgba(167,139,250,0.95)';
+  ctx.fillText(`v = ${v.toFixed(1)} m/s`,W/2,H*0.15);
+  ctx.font='13px Inter';ctx.fillStyle='rgba(148,163,184,0.7)';
+  ctx.fillText(`A mayor tensiÃ³n â†’ mayor velocidad  |  A mayor Î¼ â†’ menor velocidad`,W/2,H*0.15+26);
+}
+
+function drawEndpoint(x,y,type){
+  ctx.fillStyle='rgba(30,20,60,0.9)';
+  ctx.fillRect(x-6,y-30,12,60);
+  ctx.strokeStyle='rgba(139,92,246,0.6)';ctx.lineWidth=2;
+  ctx.strokeRect(x-6,y-30,12,60);
+  // Cross hatch
+  ctx.strokeStyle='rgba(167,139,250,0.8)';ctx.lineWidth=2;
+  for(let i=-24;i<=24;i+=8){
+    ctx.beginPath();ctx.moveTo(x-6,y+i);ctx.lineTo(x+6,y+i+6);ctx.stroke();
+  }
+}
+
+function drawSpeedArrow(sx,sy,sw,v){
+  const ay=sy-H*0.16;
+  const arLen=Math.min(sw*0.4, sw*(v/250));
+  ctx.strokeStyle='rgba(52,211,153,0.7)';ctx.fillStyle='rgba(52,211,153,0.7)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(sx+sw*0.3,ay);ctx.lineTo(sx+sw*0.3+arLen,ay);ctx.stroke();
+  // Arrowhead
+  ctx.beginPath();ctx.moveTo(sx+sw*0.3+arLen,ay);ctx.lineTo(sx+sw*0.3+arLen-10,ay-5);ctx.lineTo(sx+sw*0.3+arLen-10,ay+5);ctx.closePath();ctx.fill();
+  ctx.font='11px Inter';ctx.fillStyle='rgba(52,211,153,0.8)';ctx.textAlign='left';
+  ctx.fillText(`v = ${v.toFixed(0)} m/s`,sx+sw*0.3,ay-10);
+
+  // Tension arrow (downward, then up)
+  const tx=sx+sw*0.1;
+  ctx.strokeStyle='rgba(251,191,36,0.7)';ctx.fillStyle='rgba(251,191,36,0.7)';
+  ctx.beginPath();ctx.moveTo(tx,sy-10);ctx.lineTo(tx,sy+10);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(tx,sy-10);ctx.lineTo(tx-5,sy);ctx.lineTo(tx+5,sy);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(251,191,36,0.8)';ctx.font='11px Inter';ctx.textAlign='center';
+  ctx.fillText('F='+F+'N',tx,sy-18);
+}
+
+function drawLabels(sx,sy,sw,v,f1,lam){
+  const pxPerM=sw/Lm;
+  // Lambda marker
+  const lamPx=lam*pxPerM;
+  if(lamPx<sw*1.5){
+    const ly=sy+H*0.12;
+    ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(96,165,250,0.4)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(sx,ly);ctx.lineTo(sx+Math.min(lamPx,sw),ly);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='rgba(96,165,250,0.7)';ctx.font='11px JetBrains Mono';ctx.textAlign='center';
+    ctx.fillText(`Î»=${lam.toFixed(2)}m`,sx+Math.min(lamPx,sw)/2,ly+16);
+  }
+  // L marker
+  const lly=sy+H*0.08;
+  ctx.strokeStyle='rgba(167,139,250,0.3)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(sx,lly);ctx.lineTo(sx+sw,lly);ctx.stroke();
+  ctx.fillStyle='rgba(167,139,250,0.6)';ctx.font='11px JetBrains Mono';ctx.textAlign='center';
+  ctx.fillText(`L = ${Lm.toFixed(2)} m`,sx+sw/2,lly+16);
+}
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
+
+
